@@ -60,12 +60,10 @@ export default function TripExperience({ model: m }: { model: ExploreModel }) {
   const selectedVisible = m.taxiResults.some((item) => item.id === taxi.id);
   useEffect(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); }, []);
   const details = [
+    ['Fare per person', `R${taxi.fare}`],
+    ['Get off at', match.dropoffLabel],
+    ['Walk to your destination', match.arrivalWalkMinutes === null ? 'Estimate unavailable' : match.arrivalWalkMinutes === 0 ? 'No walk needed' : `About ${match.arrivalWalkMinutes} min · ${metres(match.arrivalWalkMetres!)}`],
     ['Time in the taxi', `About ${taxi.rideMinutes} min · arrive ${arrivalTime}`],
-    ...(match.arrivalWalkMetres !== null && match.arrivalWalkMetres > 0 ? [
-      ['Drop-off', `Drops you ${metres(match.arrivalWalkMetres)} from ${m.route.name}`],
-      ...(match.dropoffLabel !== m.route.name ? [['Get off at', match.dropoffLabel]] : []),
-      ['Walk after drop-off', `About ${match.arrivalWalkMinutes} min`],
-    ] : []),
   ];
   return <div className="web-trip" data-testid="web-trip">
     <NavigationButton model={m} />
@@ -79,7 +77,6 @@ export default function TripExperience({ model: m }: { model: ExploreModel }) {
         </> : detail ? <>
           <div className="trip-detail-title"><span className="trip-small-taxi"><TripIcon name="taxi" size={25} /></span><div><h2>Taxi details</h2><div className="trip-header-badges"><span className="trip-plate">{taxi.plate}</span><span className={`taxi-status ${taxi.status}`}>{taxi.status === 'live' ? 'Live' : 'Scheduled'}</span>{!taxi.transfers && <span className="trip-direct">Direct</span>}</div></div></div>
           <div className={`trip-catchability ${mayMiss ? 'warning' : 'success'}`} role="status" data-testid="catchability"><strong>{mayMiss ? 'You may miss this one.' : 'You’ll make it.'}</strong><span>{mayMiss ? `${boardingWalk.minutes} min walk; taxi ${taxi.status === 'scheduled' ? 'departs' : 'arrives'} in ${taxi.pickupMinutes} min.${nextTaxi ? ` Next taxi: ${nextTaxi.pickupMinutes} min.` : ' Check another taxi.'}` : leaveIn > 0 ? `Leave in ${leaveIn} min to reach the stop in time.` : 'Leave now — there’s no extra time for the walk.'}</span></div>
-          <div className="trip-metrics"><div><strong>R{taxi.fare}</strong><span>Fare per person</span></div><div><strong>{taxi.pickupMinutes} min</strong><span>{taxi.status === 'scheduled' ? 'Departs in' : 'Arrives at the stop in'}</span></div></div>
           <button type="button" className="trip-boarding-address" onClick={m.showBoardingStop} aria-label={`Walking directions to boarding stop: ${address}`}><TripIcon name="pin" size={22} /><span><span className="trip-boarding-label">Boarding stop</span><strong>{address}</strong><span>{boardingWalk.minutes} min walk · {metres(boardingWalk.metres)} · View directions</span></span><TripIcon name="arrow" size={19} /></button>
           <dl className="trip-detail-rows">{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         </> : <>
