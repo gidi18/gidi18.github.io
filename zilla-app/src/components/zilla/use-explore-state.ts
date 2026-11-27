@@ -42,7 +42,7 @@ export function useExploreState({ position = null, offline = false, locating = f
   function chooseOrigin(place: JourneyPlace) { if (!place.name.trim()) return; placeRequest.current++; setResolvingPlace(false); setPlaceError(''); setKnownPlaces((items) => ({ ...items, [place.name]: place })); setOrigin(place); setSearchStep('end'); setSearchTab('suggestions'); setQuery(''); }
   function editDestination() { placeRequest.current++; setResolvingPlace(false); setPlaceError(''); setSearchStep(origin ? 'end' : 'start'); setSearchTab('suggestions'); setQuery(''); setPanel('search'); }
   function selectTaxi(id: DemoTaxi['id']) { const taxi = demoTaxis.find((item) => item.id === id); if (taxi) setSelectedTaxi(taxi); }
-  function changeTaxiFilter(filter: TaxiFilter) { setTaxiFilter(filter); const first = filterTaxis(availableTaxis, filter, origin, destinationPlace)[0]; if (first) setSelectedTaxi(first); }
+  function changeTaxiFilter(filter: TaxiFilter) { setTaxiFilter(filter); const first = filterTaxis(availableTaxis, filter)[0]; if (first) setSelectedTaxi(first); }
   function viewTaxi(id: DemoTaxi['id']) { const taxi = demoTaxis.find((item) => item.id === id); if (taxi) { setSelectedTaxi(taxi); setPanel('taxi'); } }
   function showBoardingStop() { setPanel('walk'); }
   function editOrigin() { placeRequest.current++; setResolvingPlace(false); setPlaceError(''); setSearchStep('start'); setSearchTab('suggestions'); setQuery(origin?.id === 'current-location' ? '' : origin?.name || ''); setPanel('search'); }
@@ -51,7 +51,7 @@ export function useExploreState({ position = null, offline = false, locating = f
     if (place.name.trim().toLowerCase() === origin.name.trim().toLowerCase()) { setNotice('Choose a different ending destination.'); return; }
     placeRequest.current++; setResolvingPlace(false); setPlaceError(''); setKnownPlaces((items) => ({ ...items, [place.name]: place }));
     if (waitingOnDevice) setOrigin(origin);
-    setDestinationPlace(place); setSelectedTaxi(filterTaxis(availableTaxis, 'all', origin, place)[0] || demoTaxis[0]); setTaxiFilter('all'); setRecentPlaces((items) => [place, ...items.filter((item) => item.id !== place.id)].slice(0, 6));
+    setDestinationPlace(place); setSelectedTaxi(filterTaxis(availableTaxis, 'all')[0] || demoTaxis[0]); setTaxiFilter('all'); setRecentPlaces((items) => [place, ...items.filter((item) => item.id !== place.id)].slice(0, 6));
     setRoute(placeToDestination(place, travelMode)); setPanel('route'); setQuery('');
   }
 
@@ -82,7 +82,7 @@ export function useExploreState({ position = null, offline = false, locating = f
   const futureInfo = plannedFor ? sampleFutureInfo(plannedFor, panel === 'route' ? route.area : travelMode) : null;
 
   const availableTaxis = plannedFor && futureInfo && !futureInfo.departure ? [] : plannedFor ? demoTaxis.filter((taxi) => taxi.status === 'scheduled') : demoTaxis;
-  const taxiResults = filterTaxis(availableTaxis, taxiFilter, origin, destinationPlace).map((taxi) => ({ ...taxi, match: taxiJourneyMatch(taxi, origin, destinationPlace) }));
+  const taxiResults = filterTaxis(availableTaxis, taxiFilter).map((taxi) => ({ ...taxi, match: taxiJourneyMatch(taxi, origin, destinationPlace) }));
   const selectedMatch = taxiJourneyMatch(selectedTaxi, origin, destinationPlace);
 
 

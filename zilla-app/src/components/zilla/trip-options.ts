@@ -2,18 +2,14 @@ import type { JourneyPlace } from './journey-places';
 import { distanceKm, hasCoordinates, type PlacePoint } from './local-places';
 
 export const demoTaxis = [
-  { id: 'direct', name: 'Direct taxi', finalDestination: 'Main taxi rank', passesDestination: true, arrivalWalkTargetMetres: 0, plate: 'ZLA 241 MP', status: 'live', description: 'Passes your destination before continuing to its final stop.', fare: 25, seats: 4, pickupMinutes: 4, rideMinutes: 14, transfers: 0, stop: 'A', offset: [0.0012, 0.0018] },
-  { id: 'saver', name: 'Next departure', finalDestination: 'Town centre', passesDestination: false, arrivalWalkTargetMetres: 375, plate: 'ZLA 682 MP', status: 'scheduled', description: 'Ends before your destination, with a short walk to finish your trip.', fare: 20, seats: 7, pickupMinutes: 12, rideMinutes: 18, transfers: 0, stop: 'B', offset: [-0.002, 0.0022] },
-  { id: 'connect', name: 'Via town centre', finalDestination: 'Market taxi rank', passesDestination: false, arrivalWalkTargetMetres: 750, plate: 'ZLA 357 MP', status: 'live', description: 'An alternative final stop with a longer walk to your destination.', fare: 30, seats: 2, pickupMinutes: 6, rideMinutes: 22, transfers: 0, stop: 'C', offset: [0.0008, -0.0012] },
+  { id: 'direct', name: 'Direct taxi', finalDestination: 'Main taxi rank', passesDestination: true, arrivalWalkTargetMetres: 0, plate: 'ZLA 241 MP', status: 'live', description: 'Passes your destination before continuing to its final stop.', fare: 25, pickupMinutes: 4, rideMinutes: 14, transfers: 0, stop: 'A', offset: [0.0012, 0.0018] },
+  { id: 'saver', name: 'Next departure', finalDestination: 'Town centre', passesDestination: false, arrivalWalkTargetMetres: 375, plate: 'ZLA 682 MP', status: 'scheduled', description: 'Ends before your destination, with a short walk to finish your trip.', fare: 20, pickupMinutes: 12, rideMinutes: 18, transfers: 0, stop: 'B', offset: [-0.002, 0.0022] },
+  { id: 'connect', name: 'Via town centre', finalDestination: 'Market taxi rank', passesDestination: false, arrivalWalkTargetMetres: 750, plate: 'ZLA 357 MP', status: 'live', description: 'An alternative final stop with a longer walk to your destination.', fare: 30, pickupMinutes: 6, rideMinutes: 22, transfers: 0, stop: 'C', offset: [0.0008, -0.0012] },
 ] as const;
 export type TaxiFilter = 'all' | 'live' | 'scheduled';
-/** Prototype ordering: shortest walk after drop-off, then the earliest taxi. */
-export function filterTaxis(taxis: readonly DemoTaxi[], filter: TaxiFilter, origin?: JourneyPlace | null, end?: JourneyPlace | null) {
-  return taxis.filter((taxi) => filter === 'all' || taxi.status === filter).sort((a, b) => {
-    const walkA = taxiJourneyMatch(a, origin || null, end || null).arrivalWalkMetres;
-    const walkB = taxiJourneyMatch(b, origin || null, end || null).arrivalWalkMetres;
-    return (walkA ?? Infinity) - (walkB ?? Infinity) || a.pickupMinutes - b.pickupMinutes;
-  });
+/** Show the earliest arrivals/departures first within the selected filter. */
+export function filterTaxis(taxis: readonly DemoTaxi[], filter: TaxiFilter) {
+  return taxis.filter((taxi) => filter === 'all' || taxi.status === filter).sort((a, b) => a.pickupMinutes - b.pickupMinutes);
 }
 export type DemoTaxi = typeof demoTaxis[number];
 export type TripMapPreview = { start: PlacePoint; pickup: PlacePoint; end: PlacePoint | null; stage: 'overview' | 'walk'; selectedId: string; plate: string; stop: string; walkMinutes: number; dropoff: PlacePoint | null; terminus: PlacePoint | null; finalDestination: string; arrivalWalkMetres: number | null; arrivalWalkMinutes: number | null };

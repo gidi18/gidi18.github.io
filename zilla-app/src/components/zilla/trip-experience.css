@@ -1,0 +1,57 @@
+.web-trip { position:absolute; inset:0; z-index:8; pointer-events:none; color:var(--zilla-ink); }
+.zilla-app .trip-summary { position:absolute; top:calc(env(safe-area-inset-top) + 16px); left:50%; transform:translateX(-50%); width:min(240px,calc(100% - 172px)); height:52px; border-radius:26px; padding:6px 13px; background:var(--zilla-ivory); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; pointer-events:auto; box-shadow:0 3px 12px #142d481a; }
+.zilla-app .trip-summary:active { transform:translateX(-50%) scale(.98); }
+.trip-summary-start { display:flex; align-items:center; justify-content:center; gap:5px; max-width:100%; color:#607386; font-size:11px; line-height:14px; }
+.trip-summary-start > span,.trip-summary > strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:100%; }
+.trip-summary-start svg { flex-shrink:0; }
+.trip-summary > strong { font-size:14px; line-height:18px; font-weight:700; }
+.trip-demo { position:absolute; right:22px; top:calc(env(safe-area-inset-top) + 31px); background:var(--zilla-pale); padding:5px 9px; border-radius:8px; font-size:10px; font-weight:700; color:var(--zilla-ocean); }
+.trip-sheet { position:absolute; bottom:0; left:0; right:0; height:57%; display:flex; flex-direction:column; min-height:0; border-radius:30px 30px 0 0; background:var(--zilla-ivory); padding-bottom:max(16px,env(safe-area-inset-bottom)); pointer-events:auto; box-shadow:0 -3px 14px #142d481a; overflow:hidden; }
+.trip-sheet-detail { height:63%; }
+.trip-sheet-walk { height:40%; }
+.trip-grip { flex-shrink:0; width:44px; height:5px; border-radius:5px; background:#cbdbe8; margin:12px auto 20px; }
+.trip-scroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 22px 14px; scrollbar-width:thin; }
+.zilla-app .trip-scroll h2 { color:var(--zilla-ocean); font-size:25px; line-height:1.2; font-weight:800; letter-spacing:-.7px; margin:0 0 12px; }
+.zilla-app .trip-scroll p { color:#607386; font-size:13px; line-height:20px; margin:0; }
+.zilla-app .trip-scroll .trip-planned { margin:0 0 10px; }
+.trip-filters { display:flex; gap:8px; margin:10px 0 18px; }
+.zilla-app .trip-filters button { color:var(--zilla-ocean); background:var(--zilla-pale); border-radius:999px; padding:9px 16px; font-size:12px; font-weight:600; }
+.zilla-app .trip-filters button.active { color:var(--zilla-ivory); background:var(--zilla-ocean); }
+.trip-card-list { display:flex; flex-direction:column; gap:11px; }
+.zilla-app .taxi-result-card { display:grid; grid-template-columns:52px minmax(0,1fr) auto; align-items:center; gap:12px; width:100%; min-height:113px; padding:15px 14px; border:1.5px solid #dce6ef; border-radius:24px; background:white; color:var(--zilla-ink); text-align:left; }
+.zilla-app .taxi-result-card.selected { border:2px solid var(--zilla-ocean); background:#f2f7fd; padding:14.5px 13.5px; }
+.taxi-card-eta { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:#71889a; font-size:10px; line-height:15px; white-space:nowrap; }
+.taxi-card-eta strong { color:var(--zilla-ocean); font-size:43px; line-height:48px; font-weight:800; letter-spacing:-1.5px; }
+.taxi-card-info { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.taxi-card-destination { display:flex; align-items:flex-start; gap:7px; color:var(--zilla-ocean); }
+.taxi-card-destination svg { flex-shrink:0; margin-top:1px; }
+.taxi-card-destination strong { color:var(--zilla-ink); font-size:15px; line-height:20px; font-weight:700; overflow-wrap:anywhere; }
+.taxi-card-badges { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.taxi-status { padding:4px 7px; border-radius:6px; background:var(--zilla-pale); color:var(--zilla-ocean); font-size:10px; line-height:13px; font-weight:700; }
+.taxi-status.scheduled { background:#edf0f4; color:#607386; }
+.taxi-card-award { color:var(--zilla-ocean); font-size:10px; line-height:15px; font-weight:700; }
+.taxi-card-walk { display:flex; align-items:center; gap:5px; color:#587286; font-size:11px; line-height:16px; }
+.taxi-card-walk svg { flex-shrink:0; color:var(--zilla-ocean); }
+.taxi-card-exception { color:#607386; font-size:11px; line-height:16px; }
+.taxi-card-fare { align-self:center; font-size:23px; line-height:28px; font-weight:750; letter-spacing:-.4px; white-space:nowrap; }
+.trip-footer { flex-shrink:0; padding:11px 22px 0; border-top:1px solid #e3ebf2; background:var(--zilla-ivory); }
+.zilla-app .trip-action { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:52px; padding:15px; border-radius:999px; background:var(--zilla-ocean); color:var(--zilla-ivory); font-size:14px; font-weight:700; }
+.zilla-app .trip-action.secondary { background:var(--zilla-pale); color:var(--zilla-ocean); }
+.trip-detail-title { display:flex; align-items:center; gap:12px; margin-bottom:15px; }
+.zilla-app .trip-detail-title h2 { margin-bottom:5px; }
+.trip-small-taxi { display:grid; place-items:center; padding:14px; border-radius:17px; color:var(--zilla-ocean); background:var(--zilla-pale); flex-shrink:0; }
+.trip-metrics { display:flex; gap:10px; margin:20px 0; }
+.trip-metrics > div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:16px 10px; border-radius:16px; background:var(--zilla-pale); text-align:center; }
+.trip-metrics strong { color:var(--zilla-ocean); font-size:22px; font-weight:700; }
+.trip-metrics span { color:#71889a; font-size:11px; line-height:16px; }
+.trip-detail-rows { margin:0; }
+.trip-detail-rows > div { display:flex; align-items:flex-start; justify-content:space-between; gap:15px; padding:12px 0; border-bottom:1px solid #e3ebf2; }
+.trip-detail-rows dt { color:#607386; font-size:12px; line-height:19px; }
+.trip-detail-rows dd { margin:0; text-align:right; color:var(--zilla-ink); font-size:12px; line-height:19px; font-weight:600; max-width:55%; overflow-wrap:anywhere; }
+.zilla-app .trip-scroll .trip-note { color:#8394a2; font-size:10px; line-height:16px; margin-top:15px; }
+.zilla-app .trip-scroll .trip-timing-note { padding:12px; border-radius:12px; background:var(--zilla-pale); margin-top:15px; }
+.trip-empty { display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:25px 0; color:var(--zilla-ocean); }
+.zilla-app .trip-link { padding:12px; background:transparent; color:var(--zilla-ocean); font-weight:600; font-size:13px; }
+.trip-boarding { display:flex; align-items:center; gap:12px; margin:18px 0 14px; color:var(--zilla-ocean); }
+.trip-boarding strong { color:var(--zilla-ink); font-size:15px; }
+@media(max-width:350px) { .trip-scroll { padding-left:16px; padding-right:16px; } .zilla-app .taxi-result-card { grid-template-columns:45px minmax(0,1fr) auto; gap:9px; padding:13px 10px; border-radius:21px; } .zilla-app .taxi-result-card.selected { padding:12.5px 9.5px; } .taxi-card-eta strong { font-size:38px; } .taxi-card-fare { font-size:21px; } .taxi-card-destination strong { font-size:14px; } }
