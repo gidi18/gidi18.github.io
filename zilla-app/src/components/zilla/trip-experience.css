@@ -49,9 +49,19 @@
 .trip-detail-rows dt { color:#607386; font-size:12px; line-height:19px; }
 .trip-detail-rows dd { margin:0; text-align:right; color:var(--zilla-ink); font-size:12px; line-height:19px; font-weight:600; max-width:55%; overflow-wrap:anywhere; }
 .zilla-app .trip-scroll .trip-note { color:#8394a2; font-size:10px; line-height:16px; margin-top:15px; }
-.zilla-app .trip-scroll .trip-timing-note { padding:12px; border-radius:12px; background:var(--zilla-pale); margin-top:15px; }
+
 .trip-empty { display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:25px 0; color:var(--zilla-ocean); }
 .zilla-app .trip-link { padding:12px; background:transparent; color:var(--zilla-ocean); font-weight:600; font-size:13px; }
 .trip-boarding { display:flex; align-items:center; gap:12px; margin:18px 0 14px; color:var(--zilla-ocean); }
 .trip-boarding strong { color:var(--zilla-ink); font-size:15px; }
 @media(max-width:350px) { .trip-scroll { padding-left:16px; padding-right:16px; } .zilla-app .taxi-result-card { grid-template-columns:45px minmax(0,1fr) auto; gap:9px; padding:13px 10px; border-radius:21px; } .zilla-app .taxi-result-card.selected { padding:12.5px 9.5px; } .taxi-card-eta strong { font-size:38px; } .taxi-card-fare { font-size:21px; } .taxi-card-destination strong { font-size:14px; } }
+
+.trip-header-badges { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.trip-plate { background:#fff; color:var(--zilla-ink); border:1.5px solid #738396; border-radius:5px; padding:5px 8px; font-size:13px; font-weight:750; letter-spacing:1px; white-space:nowrap; }
+.trip-direct { font-size:11px; font-weight:650; color:var(--zilla-ocean); }
+.trip-catchability { display:flex; flex-direction:column; gap:5px; padding:12px 14px; border-radius:13px; font-size:12px; line-height:18px; }
+.trip-catchability strong { font-size:14px; }
+.trip-catchability.warning { background:#fff3d6; color:#805000; border:1px solid #edcc86; }
+.trip-catchability.success { background:#eaf5ed; color:#24613a; }
+.taxi-card-warning { color:#805000; background:#fff3d6; border-radius:5px; padding:3px 6px; font-size:10px; font-weight:650; align-self:flex-start; }
+.trip-footer-note { margin:0 0 7px; text-align:center; font-size:10px; color:#6d7c89; }
