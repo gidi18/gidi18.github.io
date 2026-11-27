@@ -9,7 +9,7 @@ import { useNearbyPlaces } from './use-nearby-places';
 import type { DevicePosition } from './location-types';
 import { destinations, ranks, type Destination, type Rank } from './sample-data';
 
-export type Panel = 'planner' | 'search' | 'rank' | 'route' | 'taxi' | 'walk' | 'ask' | 'saved' | 'activity' | 'account' | 'menu' | 'hire' | 'parcel' | 'live' | null;
+export type Panel = 'reservations' | 'planner' | 'search' | 'rank' | 'route' | 'taxi' | 'walk' | 'ask' | 'saved' | 'activity' | 'account' | 'menu' | 'hire' | 'parcel' | 'live' | null;
 export type Service = 'core' | 'hire' | 'parcel';
 export type TravelMode = 'Local travel' | 'Long distance';
 

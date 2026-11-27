@@ -94,7 +94,7 @@ export default function ExploreExperience() {
   }
 
   return (
-    <main className={`zilla-app ${compact ? 'map-expanded' : ''} ${journey.tripActive ? 'trip-active' : ''}`}>
+    <main className={`zilla-app ${compact ? 'map-expanded' : ''} ${journey.tripActive || longDistance.active ? 'trip-active' : ''}`}>
       <div className="explore-scroll">
       <section className="map-region" aria-label="Explore the map">
         <CityMap onRank={openRank} recenter={recenter} position={location.position} trip={longDistance.active ? longDistance.map : journey.tripMap} online={!offline} />
@@ -132,7 +132,7 @@ export default function ExploreExperience() {
 
       </div>
       {!panel && !auth && <NavigationButton model={journey} />}
-      {journey.tripActive && (longDistance.active ? <LongDistanceExperience model={journey} trip={longDistance} /> : <TripExperience model={journey} />)}
+      {(journey.tripActive || longDistance.active) && (longDistance.active ? <LongDistanceExperience model={journey} trip={longDistance} /> : <TripExperience model={journey} />)}
 
       {panel === 'menu' && !auth && <div className="drawer-backdrop" onClick={close}><aside className="side-drawer" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="drawer-title" onClick={(event) => event.stopPropagation()}>
         <NavigationButton model={journey} />
@@ -142,6 +142,7 @@ export default function ExploreExperience() {
           <button className="drawer-link" onClick={() => { selectTravelMode('Local travel'); setService('core'); setCompact(false); close(); }}><Icon name="route" />Local travel</button>
           <button className="drawer-link" onClick={() => { selectTravelMode('Long distance'); setService('core'); setCompact(false); close(); }}><Icon name="pin" />Long distance</button>
           <button className="drawer-link" onClick={() => { setPanel('saved'); if (!account) setAuth(true); }}><Icon name="bookmark" />Saved places{saved.length > 0 && <span className="drawer-count">{saved.length}</span>}</button>
+          <button className="drawer-link" onClick={longDistance.showReservations}><Icon name="calendar" />Reservations{longDistance.reservations.length > 0 && <span className="drawer-count">{longDistance.reservations.length}</span>}</button>
           <button className="drawer-link" onClick={() => setPanel('activity')}><Icon name="activity" />Activity</button>
           <button className="drawer-link" onClick={openPlanner}><Icon name="calendar" />Plan for later</button>
           <button className="drawer-link" onClick={() => { setPanel('account'); if (!account) setAuth(true); }}><Icon name="user" />Account</button>
@@ -149,7 +150,7 @@ export default function ExploreExperience() {
         <div className="drawer-footer"><span className="drawer-wordmark">Zilla</span><span>Know Before You Go</span></div>
       </aside></div>}
 
-      {((panel && panel !== 'menu' && !journey.tripActive) || auth) && <div className={`modal-backdrop ${panel === 'search' && !auth ? 'search-backdrop' : ''}`} style={panel === 'search' && !auth && searchViewport ? { height: searchViewport, bottom: 'auto' } : undefined} role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={close}><NavigationButton model={journey} /><div className={`detail-sheet ${panel === 'search' && !auth ? 'journey-detail-sheet' : ''}`} ref={dialog} onClick={(event) => event.stopPropagation()}>
+      {((panel && panel !== 'menu' && !journey.tripActive && !longDistance.active) || auth) && <div className={`modal-backdrop ${panel === 'search' && !auth ? 'search-backdrop' : ''}`} style={panel === 'search' && !auth && searchViewport ? { height: searchViewport, bottom: 'auto' } : undefined} role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={close}><NavigationButton model={journey} /><div className={`detail-sheet ${panel === 'search' && !auth ? 'journey-detail-sheet' : ''}`} ref={dialog} onClick={(event) => event.stopPropagation()}>
         <div className="modal-handle" />
         <span className="eyebrow modal-kicker">{auth ? 'SAVE YOUR FAVOURITES' : 'ZILLA · KNOW BEFORE YOU GO'}</span><h2 id="detail-title">{title}</h2>
 
