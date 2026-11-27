@@ -31,9 +31,9 @@ export default function JourneySearch({ model: m, location }: { model: ExploreMo
     <div className="journey-source-tabs" role="tablist" aria-label="Place lists">{(['suggestions', 'favourites'] as const).map((tab) => <button id={`places-${tab}`} key={tab} role="tab" aria-controls="journey-places" aria-selected={m.searchTab === tab} className={m.searchTab === tab ? 'active' : ''} onClick={() => m.setSearchTab(tab)}><SearchIcon name={tab === 'suggestions' ? 'clock' : 'star'} />{tab === 'suggestions' ? 'Suggestions' : 'Favourites'}{tab === 'favourites' && m.saved.length > 0 && <span>{m.saved.length}</span>}</button>)}</div>
     <div className="journey-results" onWheel={() => input.current?.blur()} onTouchMove={() => input.current?.blur()} id="journey-places" role="tabpanel" aria-labelledby={`places-${m.searchTab}`}>
       {m.query.trim() && !exactMatch && m.searchTab === 'suggestions' && <button className="typed-place" disabled={m.resolvingPlace} onClick={submit}><SearchIcon name="pin" /><span>Find “{m.query.trim()}”{m.travelMode === 'Local travel' ? ' nearby' : ''}</span><SearchIcon name="arrow" /></button>}
-      <span className="journey-list-label">{m.searchTab === 'favourites' ? 'YOUR SAVED PLACES' : `NEAR ${m.nearby.area.toUpperCase()} · WITHIN 15 KM`}</span>
-      {m.searchTab === 'suggestions' && m.nearby.loading && <p className="journey-status" role="status">Finding nearby places…</p>}
-      {m.searchTab === 'suggestions' && m.nearby.error && <div className="journey-status" role="status"><p>{m.nearby.error}</p><button onClick={m.nearby.retry}>Try again</button></div>}
+      <span className="journey-list-label">{m.searchTab === 'favourites' ? 'YOUR SAVED PLACES' : m.travelMode === 'Long distance' ? 'TOWNS & CITIES · SOUTH AFRICA' : `NEAR ${m.nearby.area.toUpperCase()} · WITHIN 15 KM`}</span>
+      {m.travelMode === 'Local travel' && m.searchTab === 'suggestions' && m.nearby.loading && <p className="journey-status" role="status">Finding nearby places…</p>}
+      {m.travelMode === 'Local travel' && m.searchTab === 'suggestions' && m.nearby.error && <div className="journey-status" role="status"><p>{m.nearby.error}</p><button onClick={m.nearby.retry}>Try again</button></div>}
       <PlaceGroups model={m} />
       <p className="journey-attribution">Places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · Photon</p>
     </div>

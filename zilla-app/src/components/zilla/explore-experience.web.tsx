@@ -6,6 +6,8 @@ import DiscoveryStatus from './discovery-status';
 import NavigationButton from './navigation-button';
 import CityMap from './city-map';
 import TripExperience from './trip-experience';
+import LongDistanceExperience from './long-distance-experience.web';
+import { useLongDistance } from './use-long-distance';
 import JourneySearch from './journey-search';
 import { useDeviceLocation } from './use-device-location';
 import { resolveSheetSnap } from './sheet-gesture';
@@ -42,6 +44,7 @@ export default function ExploreExperience() {
   const network = useNetworkState();
   const offline = network.isConnected === false || network.isInternetReachable === false;
   const journey = useExploreState({ position: location.position, offline, locating: location.requesting });
+  const longDistance = useLongDistance(journey);
   const { plannedFor, plannedLabel, departureDraft, plannerError, openPlanner, changeDeparture, applyDeparture, travelNow, splash, panel, setPanel, service, setService, travelMode, selectTravelMode, rank, setRoute, compact, setCompact, recenter, account, setAccount, auth, setAuth, login, setLogin, saved, setSaved, setPendingSave, notice, setNotice, close, openRank, search, saveItem, completeSignIn, title } = journey;
   const dialog = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLElement>(null);
@@ -94,7 +97,7 @@ export default function ExploreExperience() {
     <main className={`zilla-app ${compact ? 'map-expanded' : ''} ${journey.tripActive ? 'trip-active' : ''}`}>
       <div className="explore-scroll">
       <section className="map-region" aria-label="Explore the map">
-        <CityMap onRank={openRank} recenter={recenter} position={location.position} trip={journey.tripMap} online={!offline} />
+        <CityMap onRank={openRank} recenter={recenter} position={location.position} trip={longDistance.active ? longDistance.map : journey.tripMap} online={!offline} />
         {!panel && !auth && <div className="map-actions"><span className="home-demo">Demo</span></div>}
         {!panel && !auth && <div className="discovery-status"><DiscoveryStatus offline={offline} location={location} onManual={() => search()} /></div>}
       </section>
@@ -129,7 +132,7 @@ export default function ExploreExperience() {
 
       </div>
       {!panel && !auth && <NavigationButton model={journey} />}
-      {journey.tripActive && <TripExperience model={journey} />}
+      {journey.tripActive && (longDistance.active ? <LongDistanceExperience model={journey} trip={longDistance} /> : <TripExperience model={journey} />)}
 
       {panel === 'menu' && !auth && <div className="drawer-backdrop" onClick={close}><aside className="side-drawer" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="drawer-title" onClick={(event) => event.stopPropagation()}>
         <NavigationButton model={journey} />

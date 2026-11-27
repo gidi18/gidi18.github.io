@@ -1,0 +1,26 @@
+.long-distance-sheet { height:64%; }
+.long-rank { display:flex; flex-direction:column; gap:6px; padding:14px; margin:16px 0; background:var(--zilla-pale); border-radius:15px; }
+.long-section-label { font-size:9px; letter-spacing:1px; color:#526f88; font-weight:700; }
+.long-rank > strong { font-size:15px; color:var(--zilla-ocean); }
+.long-rank > span:last-child { font-size:11px; line-height:17px; color:#607386; }
+.long-date,.long-seat-choice { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; font-weight:600; margin:17px 0; color:var(--zilla-ink); }
+.long-date input,.long-seat-choice select { width:auto; max-width:65%; min-width:0; margin:0; border:1px solid #cfdfec; border-radius:10px; padding:10px; color:var(--zilla-ink); background:white; font:inherit; }
+.long-departures { display:flex; flex-direction:column; gap:11px; }
+.zilla-app .long-departure { display:grid; grid-template-columns:69px minmax(0,1fr) auto; align-items:center; gap:10px; width:100%; padding:15px 12px; border:1.5px solid #dce6ef; border-radius:22px; color:var(--zilla-ink); background:white; text-align:left; }
+.zilla-app .long-departure.selected { border:2px solid var(--zilla-ocean); background:#f2f7fd; padding:14.5px 11.5px; }
+.long-departure-time,.long-departure-route,.long-departure-fare { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.long-departure-time > strong { font-size:24px; color:var(--zilla-ocean); letter-spacing:-.7px; }
+.long-departure-route > strong { font-size:14px; overflow-wrap:anywhere; }
+.long-departure-route .taxi-status { align-self:flex-start; }
+.long-departure small { font-size:10px; color:#607386; line-height:15px; }
+.long-departure-fare { align-items:flex-end; }
+.long-departure-fare > strong { font-size:21px; white-space:nowrap; }
+.long-ticket-status { background:#eaf5ed; color:#24613a; border-radius:12px; padding:13px; }
+.zilla-app .long-ticket-status p { color:#24613a; margin-top:5px; font-size:11px; }
+.long-reference { border:1px dashed #9bb8ce; border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+.long-reference > span { font-size:9px; letter-spacing:1px; color:#607386; }
+.long-reference > strong { font-size:20px; letter-spacing:1px; color:var(--zilla-ocean); }
+.long-total { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:16px 0; color:var(--zilla-ink); font-size:14px; }
+.long-total > strong { font-size:24px; }
+.zilla-app .trip-scroll .long-arrival-note { font-size:12px; line-height:19px; margin:8px 0 12px; }
+@media(max-width:350px) { .zilla-app .long-departure { grid-template-columns:60px minmax(0,1fr) auto; gap:8px; padding:13px 10px; } .long-departure-time > strong { font-size:22px; } .long-departure-fare > strong { font-size:18px; } }

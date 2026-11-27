@@ -4,6 +4,7 @@ import { demoTaxis, demoPickup, filterTaxis, makeTripPreview, taxiJourneyMatch, 
 import { departureLabel, sampleFutureInfo, suggestedDeparture, validateDeparture } from './departure-time';
 import { currentPlace, customPlace, placeToDestination, suggestedStarts, type JourneyPlace } from './journey-places';
 import { findPlace, hasCoordinates } from './local-places';
+import { longDistanceTowns } from './long-distance-data';
 import { useNearbyPlaces } from './use-nearby-places';
 import type { DevicePosition } from './location-types';
 import { destinations, ranks, type Destination, type Rank } from './sample-data';
@@ -137,7 +138,7 @@ export function useExploreState({ position = null, offline = false, locating = f
     setPendingSave(null);
   }
   const results = destinations.filter((item) => (!category || item.area === category) && `${item.name} ${item.area}`.toLowerCase().includes(query.toLowerCase().trim()));
-  const suggestionPool: JourneyPlace[] = searchStep === 'start' ? [] : [...recentPlaces, ...nearby.places.filter((place) => !recentPlaces.some((recent) => recent.id === place.id))];
+  const suggestionPool: JourneyPlace[] = searchStep === 'start' ? [] : [...recentPlaces, ...(travelMode === 'Long distance' ? longDistanceTowns : nearby.places).filter((place) => !recentPlaces.some((recent) => recent.id === place.id))];
   const favouritePool = saved.map((name) => knownPlaces[name] || suggestedStarts.find((item) => item.name === name) || customPlace(name));
   const searchPlaces = (searchTab === 'favourites' ? favouritePool : suggestionPool).filter((item) => item.name !== origin?.name && `${item.name} ${item.detail}`.toLowerCase().includes(query.toLowerCase().trim()));
   const searchGroups = searchTab === 'favourites' ? [{ title: 'Saved places', places: searchPlaces }] : [{ title: 'Places to go', places: searchPlaces.filter((place) => place.kind === 'place' && !recentPlaces.some((recent) => recent.id === place.id)) }, { title: 'Recent', places: searchPlaces.filter((place) => recentPlaces.some((recent) => recent.id === place.id)) }, { title: 'Taxi ranks', places: searchPlaces.filter((place) => place.kind === 'rank' && !recentPlaces.some((recent) => recent.id === place.id)) }, { title: 'Towns', places: searchPlaces.filter((place) => place.kind === 'town' && !recentPlaces.some((recent) => recent.id === place.id)) }];
@@ -148,10 +149,10 @@ export function useExploreState({ position = null, offline = false, locating = f
     setResolvingPlace(true); setPlaceError('');
     try {
       const bias = searchStep === 'end' && hasCoordinates(origin) ? origin : near;
-      const exact = searchStep === 'end' ? nearby.places.find((place) => place.name.toLowerCase() === query.trim().toLowerCase()) : undefined;
+      const exact = searchStep === 'end' ? searchPlaces.find((place) => place.name.toLowerCase() === query.trim().toLowerCase()) : undefined;
       const place = exact || await findPlace(query, bias, searchStep === 'end' && travelMode === 'Local travel');
       if (token !== placeRequest.current) return;
-      if (!place) { setPlaceError(searchStep === 'start' ? 'Could not find that starting place. Try a place name with its town.' : 'No matching destination found nearby. Try another place.'); return; }
+      if (!place) { setPlaceError(searchStep === 'start' ? 'Could not find that starting place. Try a place name with its town.' : travelMode === 'Long distance' ? 'No matching destination found. Try a town or city.' : 'No matching destination found nearby. Try another place.'); return; }
       if (searchStep === 'start') chooseOrigin(place); else chooseDestination(place);
     } catch { if (token === placeRequest.current) setPlaceError('Places could not load. Check your connection and try again.'); }
     finally { if (token === placeRequest.current) setResolvingPlace(false); }
@@ -160,7 +161,7 @@ export function useExploreState({ position = null, offline = false, locating = f
   useEffect(() => () => { placeRequest.current++; }, []);
   const title = auth ? 'Make Zilla yours' : panel === 'rank' ? rank.name : panel === 'route' ? `Your trip to ${route.name}` : ({ planner: 'When are you going?', search: searchStep === 'start' ? 'Choose your start' : 'Choose your destination', ask: 'Ask Zilla', saved: 'Your saved places', activity: 'Your activity', account: 'Your Zilla', menu: 'Hello, traveller.', hire: 'Travel together', parcel: 'Send it with Zilla', live: 'Nearby taxi ranks' } as Record<string, string>)[panel || ''];
 
-  return { tracking, selectedMatch, goBack, offline, selectTaxi, changeTaxiFilter, taxiFilter, setTaxiFilter, taxiResults, searchGroups, recentPlaces, tripActive, tripMap, selectedTaxi, viewTaxi, showBoardingStop, editDestination, nearby, resolvingPlace, placeError, submitPlace, origin, searchStep, searchTab, setSearchTab, searchPlaces, chooseOrigin, chooseDestination, editOrigin, plannedFor, plannedLabel, departureDraft, plannerError, futureInfo, openPlanner, changeDeparture, applyDeparture, travelNow, splash, panel, setPanel, service, setService, travelMode, selectTravelMode, rank, route, setRoute, query, setQuery: changeQuery, category, compact, setCompact, recenter, setRecenter, account, setAccount, auth, setAuth, login, setLogin, saved, setSaved, setPendingSave, notice, setNotice, close, openRank, search, saveItem, completeSignIn, results, title };
+  return { destinationPlace, tracking, selectedMatch, goBack, offline, selectTaxi, changeTaxiFilter, taxiFilter, setTaxiFilter, taxiResults, searchGroups, recentPlaces, tripActive, tripMap, selectedTaxi, viewTaxi, showBoardingStop, editDestination, nearby, resolvingPlace, placeError, submitPlace, origin, searchStep, searchTab, setSearchTab, searchPlaces, chooseOrigin, chooseDestination, editOrigin, plannedFor, plannedLabel, departureDraft, plannerError, futureInfo, openPlanner, changeDeparture, applyDeparture, travelNow, splash, panel, setPanel, service, setService, travelMode, selectTravelMode, rank, route, setRoute, query, setQuery: changeQuery, category, compact, setCompact, recenter, setRecenter, account, setAccount, auth, setAuth, login, setLogin, saved, setSaved, setPendingSave, notice, setNotice, close, openRank, search, saveItem, completeSignIn, results, title };
 }
 
 export type ExploreModel = ReturnType<typeof useExploreState>;
