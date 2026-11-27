@@ -63,14 +63,20 @@ export function featureToPlace(feature: PhotonFeature, near?: PlacePoint): Journ
   const type = pretty(text(props.osm_value));
   const distance = near ? distanceKm(near, point) : undefined;
   const detail = [type, city, distance === undefined ? '' : `${distance < 1 ? Math.round(distance * 1000) + ' m' : distance.toFixed(1) + ' km'} away`].filter(Boolean).join(' · ');
-  return { id: `osm:${text(props.osm_type)}:${String(props.osm_id || name)}`, name, detail, ...point, city, distanceKm: distance, source: 'osm' };
+  return { id: `osm:${text(props.osm_type)}:${String(props.osm_id || name)}`, name, detail, ...point, city, distanceKm: distance, kind: props.osm_key === 'place' ? 'town' : ['taxi', 'bus_station', 'bus_stop'].includes(text(props.osm_value)) ? 'rank' : 'place', source: 'osm' };
 }
 
 export async function findNearbyPlaces(point: PlacePoint): Promise<NearbyPlaces> {
   const rounded = { latitude: Number(point.latitude.toFixed(3)), longitude: Number(point.longitude.toFixed(3)) };
   const params = new URLSearchParams({ lat: String(rounded.latitude), lon: String(rounded.longitude), radius: String(PLACE_RADIUS_KM), limit: '40', lang: 'en' });
-  for (const tag of ['amenity', 'shop', 'tourism', 'leisure']) params.append('osm_tag', tag);
-  const data = await request('reverse', params);
+  const rankParams = new URLSearchParams(params);
+  for (const tag of ['amenity:taxi', 'amenity:bus_station']) rankParams.append('osm_tag', tag);
+  const townParams = new URLSearchParams(params);
+  for (const tag of ['place:town', 'place:city', 'place:village']) townParams.append('osm_tag', tag);
+  const placeParams = new URLSearchParams(params);
+  for (const tag of ['amenity', 'shop', 'tourism', 'leisure']) placeParams.append('osm_tag', tag);
+  const responses = await Promise.all([request('reverse', placeParams), request('reverse', rankParams), request('reverse', townParams)]);
+  const data = { features: responses.flatMap((response) => response.features || []) };
   const candidates = data.features!.map((feature) => featureToPlace(feature, point)).filter((place): place is JourneyPlace => !!place && place.distanceKm! <= PLACE_RADIUS_KM);
   const seen = new Set<string>();
   const places = candidates.sort((a, b) => a.distanceKm! - b.distanceKm!).filter((place) => {

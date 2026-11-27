@@ -1,8 +1,11 @@
 import Feather from '@expo/vector-icons/Feather';
 import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, Keyboard, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useNetworkState } from 'expo-network';
+import DiscoveryStatus from './discovery-status';
+import NavigationButton from './navigation-button';
 import CityMap from './city-map';
 import TripExperience from './trip-experience';
 import JourneySearch from './journey-search';
@@ -28,14 +31,25 @@ function Caption({ children }: { children: ReactNode }) { return <Text style={st
 function Description({ children }: { children: ReactNode }) { return <Text style={styles.description}>{children}</Text>; }
 
 export default function ExploreExperience() {
-  const m = useExploreState();
+  const location = useDeviceLocation({ autoStart: true });
+  const network = useNetworkState();
+  const offline = network.isConnected === false || network.isInternetReachable === false;
+  const m = useExploreState({ position: location.position, offline, locating: location.requesting });
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
+  const [keyboardTop, setKeyboardTop] = useState<number | null>(null);
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillChangeFrame' : 'keyboardDidShow', (event) => setKeyboardTop(event.endCoordinates.screenY));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKeyboardTop(null));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  const availableHeight = Math.min(height, keyboardTop ?? height);
+  const panelHeight = Math.max(0, Math.min(height * .8, availableHeight - insets.top - 90));
   const [fade] = useState(() => new Animated.Value(1));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [formError, setFormError] = useState('');
-  const location = useDeviceLocation({ autoStart: true });
+
   const expandedHeight = Math.min(440 + insets.bottom, Math.max(250, height - insets.top - 180));
   const collapsedHeight = 128 + insets.bottom;
   const [sheetHeight] = useState(() => new Animated.Value(expandedHeight));
@@ -113,10 +127,11 @@ export default function ExploreExperience() {
   return <View style={styles.page}>
     <View style={{ flex: 1 }}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: pale }]}>
-        <CityMap onRank={m.openRank} recenter={m.recenter} position={location.position} trip={m.tripMap} />
-        {!m.tripActive && <View style={[styles.mapActions, { top: insets.top + 16 }]} pointerEvents="box-none"><Pressable accessibilityLabel="Open menu" onPress={() => m.setPanel('menu')} style={styles.round}><Icon name="menu" color={ink} /></Pressable></View>}
+        <CityMap onRank={m.openRank} recenter={m.recenter} position={location.position} trip={m.tripMap} online={!offline} />
+        {!m.panel && !m.auth && <View style={[styles.mapActions, { top: insets.top + 16, justifyContent: 'flex-end' }]} pointerEvents="box-none"><Text style={{ color: ocean, fontSize: 10, fontWeight: '700', backgroundColor: pale, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 }}>Demo</Text></View>}
+        {!m.panel && !m.auth && <View style={{ position: 'absolute', top: insets.top + 80, left: 22, right: 22 }}><DiscoveryStatus offline={offline} location={location} onManual={() => m.search()} /></View>}
       </View>
-      {!m.tripActive && <Animated.View style={[styles.sheet, { height: sheetHeight, paddingBottom: Math.max(insets.bottom, 12) }]}>
+      {!m.panel && !m.auth && <Animated.View style={[styles.sheet, { height: sheetHeight, paddingBottom: Math.max(insets.bottom, 12) }]}>
         <View {...sheetGesture.panHandlers}><Pressable accessibilityLabel={m.compact ? 'Show travel options' : 'Show more map'} onPress={() => m.setCompact(!m.compact)} style={styles.handleButton}><View style={styles.handle} /></Pressable></View>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
         {!m.compact && <><Text accessibilityRole="header" style={styles.heading}>Know before you go.</Text><Text style={styles.tagline}>YOUR NEXT JOURNEY STARTS HERE</Text></>}
@@ -130,27 +145,34 @@ export default function ExploreExperience() {
         </>}
         </ScrollView>
       </Animated.View>}
+      {!m.panel && !m.auth && <NavigationButton model={m} />}
       {m.tripActive && <TripExperience model={m} />}
     </View>
 
-    <Modal visible={m.panel === 'menu' && !m.auth} transparent animationType="fade" statusBarTranslucent onRequestClose={m.close}>
-      <View style={styles.drawerBackdrop}><Pressable accessibilityLabel="Dismiss menu" style={StyleSheet.absoluteFill} onPress={m.close} /><Animated.View accessibilityViewIsModal style={[styles.drawer, { width: drawerWidth, paddingTop: insets.top + 25, paddingBottom: Math.max(insets.bottom, 24), transform: [{ translateX: drawerX }] }]}>
-        <Pressable accessibilityLabel="Close menu" onPress={m.close} style={styles.drawerClose}><Icon name="x" size={24} /></Pressable>
+    <Modal visible={m.panel === 'menu' && !m.auth} transparent animationType="fade" statusBarTranslucent onRequestClose={m.goBack}>
+      <View accessibilityViewIsModal style={styles.drawerBackdrop}><Pressable accessibilityLabel="Dismiss menu" style={StyleSheet.absoluteFill} onPress={m.close} /><Animated.View style={[styles.drawer, { width: drawerWidth, paddingTop: insets.top + 88, paddingBottom: Math.max(insets.bottom, 24), transform: [{ translateX: drawerX }] }]}>
+
         <Pressable onPress={() => nav('account')} style={styles.drawerProfile}><View style={styles.drawerAvatar}><Icon name="user" size={31} /></View><View style={{ flex: 1 }}><Text style={styles.drawerName}>{m.account ? 'Your Zilla' : 'Welcome to Zilla'}</Text><Text style={styles.listDetail}>{m.account ? 'Your preview account' : 'Exploring as a guest'}</Text></View><Icon name="chevron-right" size={21} /></Pressable>
         <ScrollView style={{ flex: 1 }}>
           {([{ label: 'Home', icon: 'home', run: () => nav(null) }, { label: 'Local travel', icon: 'navigation', run: () => { m.selectTravelMode('Local travel'); m.setService('core'); m.setCompact(false); m.close(); } }, { label: 'Long distance', icon: 'map-pin', run: () => { m.selectTravelMode('Long distance'); m.setService('core'); m.setCompact(false); m.close(); } }, { label: 'Saved places', icon: 'bookmark', run: () => nav('saved') }, { label: 'Activity', icon: 'file-text', run: () => nav('activity') }, { label: 'Plan for later', icon: 'calendar', run: m.openPlanner }, { label: 'Account', icon: 'user', run: () => nav('account') }] as { label: string; icon: IconName; run: () => void }[]).map((item) => <Pressable accessibilityRole="button" key={item.label} onPress={item.run} style={styles.drawerLink}><Icon name={item.icon} size={23} /><Text style={styles.drawerLinkText}>{item.label}</Text>{item.label === 'Saved places' && m.saved.length > 0 && <Text style={styles.drawerCount}>{m.saved.length}</Text>}</Pressable>)}
         </ScrollView><View style={styles.drawerFooter}><Text style={styles.drawerLogo}>Zilla</Text><Text style={styles.listDetail}>Know Before You Go</Text></View>
-      </Animated.View></View>
+      </Animated.View><NavigationButton model={m} /></View>
     </Modal>
 
-    <Modal visible={(!!m.panel && m.panel !== 'menu' && !m.tripActive) || m.auth} transparent animationType="slide" onRequestClose={m.close}>
-      <KeyboardAvoidingView style={[styles.modalBackdrop, m.panel === 'search' && !m.auth && { backgroundColor: '#102c4726' }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <Pressable accessibilityLabel="Dismiss panel" style={StyleSheet.absoluteFill} onPress={m.close} />
-        <View accessibilityViewIsModal style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16), maxHeight: height * .87 }, m.panel === 'search' && !m.auth && { height: '67%', maxHeight: '67%', paddingTop: 13 }]}><View style={[styles.handle, { alignSelf: 'center', marginBottom: 20 }]} /><Pressable accessibilityLabel="Close panel" onPress={m.close} style={[styles.close, m.panel === 'search' && !m.auth && { top: 3, width: 30, height: 30 }]}><Icon name="x" size={22} /></Pressable>{m.panel === 'search' && !m.auth ? <JourneySearch model={m} location={location} /> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 12 }}><Caption>{m.auth ? 'SAVE YOUR FAVOURITES' : 'ZILLA · KNOW BEFORE YOU GO'}</Caption><Text accessibilityRole="header" style={styles.modalTitle}>{m.title}</Text>{modalContent()}</ScrollView>}</View>
-      </KeyboardAvoidingView>
+    <Modal visible={(!!m.panel && m.panel !== 'menu' && !m.tripActive) || m.auth} transparent animationType="fade" statusBarTranslucent onRequestClose={m.goBack}>
+      <View accessibilityViewIsModal style={{ flex: 1 }}>
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: Math.max(0, height - availableHeight), justifyContent: 'flex-end', backgroundColor: m.panel === 'search' && !m.auth ? 'transparent' : '#102c4766' }}>
+          <Pressable accessibilityLabel="Dismiss panel" style={StyleSheet.absoluteFill} onPress={() => { Keyboard.dismiss(); m.close(); }} />
+          <View style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16), maxHeight: panelHeight }, m.panel === 'search' && !m.auth && { height: panelHeight }]}>
+            <View style={[styles.handle, { alignSelf: 'center', marginBottom: 20 }]} />
+            {m.panel === 'search' && !m.auth ? <JourneySearch model={m} location={location} /> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 12 }}><Caption>{m.auth ? 'SAVE YOUR FAVOURITES' : 'ZILLA · KNOW BEFORE YOU GO'}</Caption><Text accessibilityRole="header" style={styles.modalTitle}>{m.title}</Text>{modalContent()}</ScrollView>}
+          </View>
+        </View>
+        <NavigationButton model={m} />
+      </View>
     </Modal>
     {!!m.notice && <View accessibilityLiveRegion="polite" style={[styles.toast, { bottom: insets.bottom + 24 }]}><Text style={styles.toastText}>{m.notice}</Text></View>}
-    {!!location.error && <View accessibilityLiveRegion="polite" style={[styles.toast, { bottom: insets.bottom + 24 }]}><Text style={styles.toastText}>{location.error}</Text></View>}
+
     {m.splash && <Animated.View pointerEvents="none" style={[styles.splash, { opacity: fade }]}><View style={styles.logo}><Text style={styles.wordmark}>Zilla</Text></View><Text style={styles.splashTagline}>Know Before You Go</Text></Animated.View>}
   </View>;
 }

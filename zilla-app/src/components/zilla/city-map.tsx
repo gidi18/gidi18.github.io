@@ -8,7 +8,7 @@ import type { DevicePosition } from './location-types';
 import { createMapDocument } from './map-document';
 import { ranks, type Rank } from './sample-data';
 
-export default function CityMap({ onRank, recenter, position, trip = null }: { onRank: (rank: Rank) => void; recenter: number; position: DevicePosition | null; trip?: TripMapPreview | null }) {
+export default function CityMap({ onRank, recenter, position, trip = null, online = true }: { onRank: (rank: Rank) => void; recenter: number; position: DevicePosition | null; trip?: TripMapPreview | null; online?: boolean }) {
   const webview = useRef<WebView<object>>(null);
   const insets = useSafeAreaInsets();
   const source = useMemo(() => ({ html: createMapDocument(insets.top + 126) }), [insets.top]);
@@ -17,6 +17,8 @@ export default function CityMap({ onRank, recenter, position, trip = null }: { o
   useEffect(() => { webview.current?.injectJavaScript(`window.zillaSetLocation?.(${JSON.stringify(position)}); true;`); }, [position]);
 
   useEffect(() => { webview.current?.injectJavaScript(`window.zillaSetTrip?.(${JSON.stringify(trip)}); true;`); }, [trip]);
+
+  useEffect(() => { webview.current?.injectJavaScript(`window.zillaSetOnline?.(${JSON.stringify(online)}); true;`); }, [online]);
 
   return <WebView<object>
     ref={webview}
@@ -29,7 +31,7 @@ export default function CityMap({ onRank, recenter, position, trip = null }: { o
     onMessage={(event) => {
       try {
         const message = JSON.parse(event.nativeEvent.data);
-        if (message.type === 'ready') webview.current?.injectJavaScript(`window.zillaSetLocation?.(${JSON.stringify(position)}); window.zillaSetTrip?.(${JSON.stringify(trip)}); true;`);
+        if (message.type === 'ready') webview.current?.injectJavaScript(`window.zillaSetOnline?.(${JSON.stringify(online)}); window.zillaSetLocation?.(${JSON.stringify(position)}); window.zillaSetTrip?.(${JSON.stringify(trip)}); true;`);
         const rank = ranks.find((item) => item.id === message.id);
         if (message.type === 'rank' && rank) onRank(rank);
       } catch { /* Ignore messages outside the map bridge. */ }

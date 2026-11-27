@@ -224,3 +224,37 @@ html, body, #root { min-height: 100%; margin: 0; background: #e8edf1; }
 .journey-status button { background: #e5eff9; color: #0B5497; border-radius: 12px; padding: 12px 18px; }
 .journey-attribution { text-align: center; color: #7890a4; font-size: 10px; padding: 16px 0; }
 .journey-attribution a { color: inherit; }
+
+.home-demo { background: var(--zilla-pale); color: var(--zilla-ocean); font-size: 10px; font-weight: 700; padding: 6px 10px; border-radius: 8px; }
+.discovery-status { position: absolute; top: max(90px, calc(env(safe-area-inset-top) + 80px)); left: 22px; right: 22px; }
+
+.route-fields { position: relative; background: white; border: 1.5px solid var(--zilla-ocean); border-radius: 22px; overflow: hidden; margin-bottom: 10px; flex-shrink: 0; }
+.route-fields::after { content: ''; position: absolute; left: 26px; top: 42px; width: 2px; height: 44px; background: var(--zilla-ocean); pointer-events: none; }
+.route-start-row { min-height: 0px; width: 100%; display: flex; align-items: center; gap: 14px; padding: 8px 18px; background: white; text-align: left; }
+.route-point { flex-shrink: 0; width: 18px; height: 18px; border: 5px solid var(--zilla-ocean); border-radius: 50%; background: white; z-index: 1; }
+.end-point { border-color: var(--zilla-ink); }
+.route-start-value { flex: 1; min-width: 0; }
+.route-start-value small { display: block; color: #7890a4; font-size: 10px; margin-bottom: 4px; }
+.route-start-value strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; }
+.route-change { font-size: 12px; color: var(--zilla-ocean); font-weight: 600; }
+.journey-search .route-end-row { border: 0; border-top: 1px solid #e1eaf1; border-radius: 0; margin: 0; gap: 14px; padding-left: 18px; }
+
+/* A consistent map-level navigation position and a calmer search sheet. */
+.map-actions { top: calc(env(safe-area-inset-top) + 16px); left: 22px; right: 22px; justify-content: flex-end; }
+.detail-sheet { max-height: calc(100% - env(safe-area-inset-top) - 92px); }
+.modal-backdrop.search-backdrop { background: transparent; }
+.detail-sheet.journey-detail-sheet { height: 80%; max-height: calc(100% - env(safe-area-inset-top) - 92px); padding-top: 30px; }
+.side-drawer { padding-top: calc(env(safe-area-inset-top) + 90px); }
+.journey-search .plan-trip-title { text-align: center; color: var(--zilla-ink); font-size: 23px; font-weight: 700; margin: 6px 0 24px; }
+.route-fields { border-color: #d7e1e9; border-radius: 18px; }
+.journey-source-tabs { gap: 20px; margin: 5px 0 13px; border-bottom: 1px solid #e4ebf1; }
+.journey-source-tabs button { flex: 0 1 auto; background: transparent; color: #71869a; border-radius: 0; padding: 12px 4px; border-bottom: 2px solid transparent !important; }
+.journey-source-tabs button.active { background: transparent; color: var(--zilla-ocean); border-bottom-color: var(--zilla-ocean) !important; }
+.journey-source-tabs svg { width: 15px; height: 15px; }
+.journey-list-label { font-size: 9px; font-weight: 500; letter-spacing: .4px; }
+
+.side-drawer { position: absolute; left: max(0px, calc((100vw - 560px) / 2)); }
+
+.navigation-anchor { position: absolute; inset: 0; width: 100%; max-width: 560px; margin: 0 auto; z-index: 100; pointer-events: none; }
+.zilla-app .navigation-button, .navigation-button { position: absolute; top: calc(env(safe-area-inset-top) + 16px); left: 22px; width: 52px; height: 52px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: #fffef9; color: #142d48; box-shadow: 0 3px 12px #142d481f; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.navigation-button:focus-visible { outline: 3px solid #2a91d9; outline-offset: 3px; }

@@ -1,7 +1,7 @@
 import { destinations, ranks, type Destination } from './sample-data';
 import type { DevicePosition } from './location-types';
 
-export type JourneyPlace = { id: string; name: string; detail: string; latitude?: number; longitude?: number; city?: string; distanceKm?: number; source?: 'osm' };
+export type JourneyPlace = { id: string; name: string; detail: string; latitude?: number; longitude?: number; city?: string; distanceKm?: number; kind?: 'rank' | 'town' | 'place'; source?: 'osm' };
 export type JourneyLocation = { position: DevicePosition | null; requesting: boolean; error: string; request: (onFix?: (position: DevicePosition) => void) => void | Promise<void>; cancelPendingFix: () => void };
 
 export const suggestedStarts: JourneyPlace[] = [

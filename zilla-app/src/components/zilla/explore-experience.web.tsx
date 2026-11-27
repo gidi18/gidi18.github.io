@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import './explore-experience.css';
 
+import { useNetworkState } from 'expo-network';
+import DiscoveryStatus from './discovery-status';
+import NavigationButton from './navigation-button';
 import CityMap from './city-map';
 import TripExperience from './trip-experience';
 import JourneySearch from './journey-search';
@@ -35,14 +38,17 @@ function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
 }
 
 export default function ExploreExperience() {
-  const journey = useExploreState();
+  const location = useDeviceLocation({ autoStart: true });
+  const network = useNetworkState();
+  const offline = network.isConnected === false || network.isInternetReachable === false;
+  const journey = useExploreState({ position: location.position, offline, locating: location.requesting });
   const { plannedFor, plannedLabel, departureDraft, plannerError, openPlanner, changeDeparture, applyDeparture, travelNow, splash, panel, setPanel, service, setService, travelMode, selectTravelMode, rank, setRoute, compact, setCompact, recenter, account, setAccount, auth, setAuth, login, setLogin, saved, setSaved, setPendingSave, notice, setNotice, close, openRank, search, saveItem, completeSignIn, title } = journey;
   const dialog = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLElement>(null);
   const gesture = useRef<{ y: number; time: number; pointer: number; height: number; maxHeight: number } | null>(null);
   const dragged = useRef(false);
   const [sheetDrag, setSheetDrag] = useState(0);
-  const location = useDeviceLocation({ autoStart: true });
+
   const [searchViewport, setSearchViewport] = useState<number | null>(null);
 
 
@@ -61,9 +67,10 @@ export default function ExploreExperience() {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const timer = setTimeout(() => (dialog.current?.querySelector<HTMLElement>('input') || dialog.current?.querySelector<HTMLElement>('button'))?.focus(), 50);
     function keyboard(event: KeyboardEvent) {
-      if (event.key === 'Escape') close();
+
       if (event.key !== 'Tab') return;
-      const nodes = dialog.current?.querySelectorAll<HTMLElement>('button, input, a[href], [tabindex="0"]');
+      const scope = dialog.current?.closest('.modal-backdrop, .drawer-backdrop') || dialog.current;
+      const nodes = scope?.querySelectorAll<HTMLElement>('button, input, a[href], [tabindex="0"]');
       if (!nodes?.length) return;
       const first = nodes[0]; const last = nodes[nodes.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -72,6 +79,12 @@ export default function ExploreExperience() {
     document.addEventListener('keydown', keyboard);
     return () => { clearTimeout(timer); document.removeEventListener('keydown', keyboard); previous?.focus(); };
   }, [panel, auth, close]);
+  useEffect(() => {
+    if (!panel && !auth) return;
+    function backKey(event: KeyboardEvent) { if (event.key === 'Escape') { event.preventDefault(); journey.goBack(); } }
+    document.addEventListener('keydown', backKey);
+    return () => document.removeEventListener('keydown', backKey);
+  }, [panel, auth, journey]);
   function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     completeSignIn();
@@ -81,12 +94,12 @@ export default function ExploreExperience() {
     <main className={`zilla-app ${compact ? 'map-expanded' : ''} ${journey.tripActive ? 'trip-active' : ''}`}>
       <div className="explore-scroll">
       <section className="map-region" aria-label="Explore the map">
-        <CityMap onRank={openRank} recenter={recenter} position={location.position} trip={journey.tripMap} />
-        {!journey.tripActive && <div className="map-actions"><button className="round-button" aria-label="Open menu" onClick={() => setPanel('menu')}><Icon name="menu" /></button></div>}
-        {location.error && <div className="location-error" role="status">{location.error}</div>}
+        <CityMap onRank={openRank} recenter={recenter} position={location.position} trip={journey.tripMap} online={!offline} />
+        {!panel && !auth && <div className="map-actions"><span className="home-demo">Demo</span></div>}
+        {!panel && !auth && <div className="discovery-status"><DiscoveryStatus offline={offline} location={location} onManual={() => search()} /></div>}
       </section>
 
-      {!journey.tripActive && <section ref={sheet} className={`travel-sheet ${sheetDrag ? 'dragging' : ''}`} aria-label="Travel options" style={{ height: sheetDrag || undefined }}>
+      {!panel && !auth && <section ref={sheet} className={`travel-sheet ${sheetDrag ? 'dragging' : ''}`} aria-label="Travel options" style={{ height: sheetDrag || undefined }}>
         <div className="sheet-grip" onWheel={(event) => { if (event.deltaY < -10) setCompact(false); else if (event.deltaY > 10) setCompact(true); }}
           onPointerDown={(event) => { gesture.current = { y: event.clientY, time: performance.now(), pointer: event.pointerId, height: sheet.current?.getBoundingClientRect().height || 128, maxHeight: Math.min(440, Math.max(200, (sheet.current?.parentElement?.clientHeight || 605) - 165)) }; dragged.current = false; }}
           onPointerMove={(event) => { if (!gesture.current || gesture.current.pointer !== event.pointerId) return; const distance = event.clientY - gesture.current.y; if (Math.abs(distance) > 7) { dragged.current = true; event.currentTarget.setPointerCapture(event.pointerId); } setSheetDrag(Math.max(128, Math.min(gesture.current.maxHeight, gesture.current.height - distance))); }}
@@ -96,7 +109,7 @@ export default function ExploreExperience() {
         </div>
         <div className="sheet-body" onWheel={(event) => { if (compact && event.deltaY < -10) setCompact(false);  }}>
         <div className="sheet-heading"><h1>Know before you go.</h1><span className="eyebrow">YOUR NEXT JOURNEY STARTS HERE</span></div>
-        <div className="destination-search"><button className="destination-action" onClick={() => search()}><Icon name="search" size={25} /><span>Where to?</span></button><button className={`later-button ${plannedFor ? 'scheduled' : ''}`} onClick={openPlanner} aria-label="Choose a future departure date and time"><Icon name="calendar" size={20} /><span>{plannedFor ? plannedFor.slice(11, 16) : 'Later'}</span></button></div>
+        <div className="destination-search"><button className="destination-action" onClick={() => search()}><Icon name="search" size={25} /><span>Where to?</span></button><button className="later-button" onClick={openPlanner} aria-label="Choose a future departure date and time"><Icon name="calendar" size={20} /><span>{plannedFor ? plannedFor.slice(11, 16) : 'Later'}</span></button></div>
         {!compact && plannedFor && <div className="departure-chip"><button onClick={openPlanner}><Icon name="calendar" size={14} />{plannedLabel} SAST</button><button onClick={travelNow} aria-label="Clear future departure time"><Icon name="close" size={14} /></button></div>}
         {!compact && <>
           <div className="service-tabs" role="tablist" aria-label="Zilla services">
@@ -115,10 +128,11 @@ export default function ExploreExperience() {
       </section>}
 
       </div>
+      {!panel && !auth && <NavigationButton model={journey} />}
       {journey.tripActive && <TripExperience model={journey} />}
 
       {panel === 'menu' && !auth && <div className="drawer-backdrop" onClick={close}><aside className="side-drawer" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="drawer-title" onClick={(event) => event.stopPropagation()}>
-        <button className="drawer-close" aria-label="Close menu" onClick={close}><Icon name="close" /></button>
+        <NavigationButton model={journey} />
         <button className="drawer-profile" onClick={() => { setPanel('account'); if (!account) setAuth(true); }}><span className="drawer-avatar"><Icon name="user" size={30} /></span><span><strong id="drawer-title">{account ? 'Your Zilla' : 'Welcome to Zilla'}</strong><small>{account ? 'Your preview account' : 'Exploring as a guest'}</small></span><Icon name="arrow" size={20} /></button>
         <nav aria-label="Main navigation" className="drawer-links">
           <button className="drawer-link" onClick={() => { close(); setCompact(false); setService('core'); }}><Icon name="home" />Home</button>
@@ -132,8 +146,8 @@ export default function ExploreExperience() {
         <div className="drawer-footer"><span className="drawer-wordmark">Zilla</span><span>Know Before You Go</span></div>
       </aside></div>}
 
-      {((panel && panel !== 'menu' && !journey.tripActive) || auth) && <div className={`modal-backdrop ${panel === 'search' && !auth ? 'search-backdrop' : ''}`} style={panel === 'search' && !auth && searchViewport ? { height: searchViewport, bottom: 'auto' } : undefined} onClick={close}><div className={`detail-sheet ${panel === 'search' && !auth ? 'journey-detail-sheet' : ''}`} ref={dialog} role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={(event) => event.stopPropagation()}>
-        <div className="modal-handle" /><button className="close-button" aria-label="Close panel" onClick={close}><Icon name="close" /></button>
+      {((panel && panel !== 'menu' && !journey.tripActive) || auth) && <div className={`modal-backdrop ${panel === 'search' && !auth ? 'search-backdrop' : ''}`} style={panel === 'search' && !auth && searchViewport ? { height: searchViewport, bottom: 'auto' } : undefined} role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={close}><NavigationButton model={journey} /><div className={`detail-sheet ${panel === 'search' && !auth ? 'journey-detail-sheet' : ''}`} ref={dialog} onClick={(event) => event.stopPropagation()}>
+        <div className="modal-handle" />
         <span className="eyebrow modal-kicker">{auth ? 'SAVE YOUR FAVOURITES' : 'ZILLA · KNOW BEFORE YOU GO'}</span><h2 id="detail-title">{title}</h2>
 
         {auth ? <><p>Save your favourite places and make every journey a little more yours.</p><div className="auth-switch"><button className={!login ? 'active' : ''} onClick={() => setLogin(false)}>Create account</button><button className={login ? 'active' : ''} onClick={() => setLogin(true)}>Log in</button></div><form onSubmit={signIn}><label>Email address<input type="email" name="email" placeholder="you@example.com" required autoComplete="email" /></label><label>Password<input type="password" name="password" placeholder="At least 6 characters" minLength={6} required autoComplete={login ? 'current-password' : 'new-password'} /></label><button className="primary-button" type="submit">{login ? 'Log in' : 'Create account'}<Icon name="arrow" size={20} /></button></form><small className="preview-note">Preview account only. Use made-up details; nothing is sent or stored.</small><button className="text-button" onClick={() => { setAuth(false); setPendingSave(null); if (panel === 'saved' || panel === 'account') setPanel(null); }}>Maybe later</button></> : <>
