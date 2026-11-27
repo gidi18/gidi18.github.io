@@ -12,7 +12,8 @@ export function filterTaxis(taxis: readonly DemoTaxi[], filter: TaxiFilter) {
   return taxis.filter((taxi) => filter === 'all' || taxi.status === filter).sort((a, b) => a.pickupMinutes - b.pickupMinutes);
 }
 export type DemoTaxi = typeof demoTaxis[number];
-export type TripMapPreview = { start: PlacePoint; pickup: PlacePoint; end: PlacePoint | null; stage: 'overview' | 'walk'; selectedId: string; plate: string; stop: string; walkMinutes: number; dropoff: PlacePoint | null; terminus: PlacePoint | null; finalDestination: string; arrivalWalkMetres: number | null; arrivalWalkMinutes: number | null };
+export type TaxiTracking = { remainingSeconds: number; distanceMetres: number; position: PlacePoint };
+export type TripMapPreview = { tracking?: TaxiTracking; start: PlacePoint; pickup: PlacePoint; end: PlacePoint | null; stage: 'overview' | 'walk'; selectedId: string; plate: string; stop: string; walkMinutes: number; dropoff: PlacePoint | null; terminus: PlacePoint | null; finalDestination: string; arrivalWalkMetres: number | null; arrivalWalkMinutes: number | null };
 export function demoPickup(origin: JourneyPlace | null, taxi: DemoTaxi) {
   if (!hasCoordinates(origin)) return null;
   const latitude = Math.max(-89.99, Math.min(89.99, origin.latitude + taxi.offset[0]));

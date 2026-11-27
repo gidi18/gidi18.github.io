@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { demoTaxis, filterTaxis, makeTripPreview, taxiJourneyMatch, type DemoTaxi, type TaxiFilter } from './trip-options';
+import { demoTaxis, demoPickup, filterTaxis, makeTripPreview, taxiJourneyMatch, type DemoTaxi, type TaxiFilter } from './trip-options';
 import { departureLabel, sampleFutureInfo, suggestedDeparture, validateDeparture } from './departure-time';
 import { currentPlace, customPlace, placeToDestination, suggestedStarts, type JourneyPlace } from './journey-places';
 import { findPlace, hasCoordinates } from './local-places';
@@ -31,7 +31,28 @@ export function useExploreState({ position = null, offline = false, locating = f
   const origin = waitingOnDevice && position ? currentPlace(position) : chosenOrigin;
   const tripActive = panel === 'route' || panel === 'taxi' || panel === 'walk';
   const tripStage = panel === 'walk' ? 'walk' : 'overview';
-  const tripMap = useMemo(() => tripActive ? makeTripPreview(origin, destinationPlace, selectedTaxi, tripStage) : null, [tripActive, origin, destinationPlace, selectedTaxi, tripStage]);
+  const [trackingClock, setTrackingClock] = useState<{ taxiId: string; seconds: number } | null>(null);
+  useEffect(() => {
+    if (panel !== 'walk' || offline) return;
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      setTrackingClock((previous) => ({ taxiId: selectedTaxi.id, seconds: Math.min(selectedTaxi.pickupMinutes * 60, previous?.taxiId === selectedTaxi.id ? previous.seconds + 1 : 1) }));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [panel, offline, selectedTaxi]);
+  const elapsed = trackingClock?.taxiId === selectedTaxi.id ? trackingClock.seconds : 0;
+  const remainingSeconds = Math.max(0, selectedTaxi.pickupMinutes * 60 - elapsed);
+  const pickup = demoPickup(origin, selectedTaxi);
+  // One shared demo clock drives the readout and map marker at an illustrative 15 km/h.
+  const tracking = pickup ? { remainingSeconds, distanceMetres: Math.round(remainingSeconds * 250 / 60 / 10) * 10, position: { latitude: Math.max(-89.99, pickup.latitude - remainingSeconds * 250 / 60 / 111000), longitude: pickup.longitude } } : null;
+  const tripMap = useMemo(() => {
+    const preview = tripActive ? makeTripPreview(origin, destinationPlace, selectedTaxi, tripStage) : null;
+    if (preview && tripStage === 'walk') {
+      const point = demoPickup(origin, selectedTaxi)!;
+      preview.tracking = { remainingSeconds, distanceMetres: Math.round(remainingSeconds * 250 / 60 / 10) * 10, position: { latitude: Math.max(-89.99, point.latitude - remainingSeconds * 250 / 60 / 111000), longitude: point.longitude } };
+    }
+    return preview;
+  }, [tripActive, origin, destinationPlace, selectedTaxi, tripStage, remainingSeconds]);
   const [chosenSearchStep, setSearchStep] = useState<'start' | 'end'>('start');
   const searchStep = chosenSearchStep === 'end' && waitingOnDevice && !position && !locating ? 'start' : chosenSearchStep;
   const [searchTab, setSearchTab] = useState<'suggestions' | 'favourites'>('suggestions');
@@ -51,7 +72,7 @@ export function useExploreState({ position = null, offline = false, locating = f
     if (place.name.trim().toLowerCase() === origin.name.trim().toLowerCase()) { setNotice('Choose a different ending destination.'); return; }
     placeRequest.current++; setResolvingPlace(false); setPlaceError(''); setKnownPlaces((items) => ({ ...items, [place.name]: place }));
     if (waitingOnDevice) setOrigin(origin);
-    setDestinationPlace(place); setSelectedTaxi(filterTaxis(availableTaxis, 'all')[0] || demoTaxis[0]); setTaxiFilter('all'); setRecentPlaces((items) => [place, ...items.filter((item) => item.id !== place.id)].slice(0, 6));
+    setTrackingClock(null); setDestinationPlace(place); setSelectedTaxi(filterTaxis(availableTaxis, 'all')[0] || demoTaxis[0]); setTaxiFilter('all'); setRecentPlaces((items) => [place, ...items.filter((item) => item.id !== place.id)].slice(0, 6));
     setRoute(placeToDestination(place, travelMode)); setPanel('route'); setQuery('');
   }
 
@@ -139,7 +160,7 @@ export function useExploreState({ position = null, offline = false, locating = f
   useEffect(() => () => { placeRequest.current++; }, []);
   const title = auth ? 'Make Zilla yours' : panel === 'rank' ? rank.name : panel === 'route' ? `Your trip to ${route.name}` : ({ planner: 'When are you going?', search: searchStep === 'start' ? 'Choose your start' : 'Choose your destination', ask: 'Ask Zilla', saved: 'Your saved places', activity: 'Your activity', account: 'Your Zilla', menu: 'Hello, traveller.', hire: 'Travel together', parcel: 'Send it with Zilla', live: 'Nearby taxi ranks' } as Record<string, string>)[panel || ''];
 
-  return { selectedMatch, goBack, offline, selectTaxi, changeTaxiFilter, taxiFilter, setTaxiFilter, taxiResults, searchGroups, recentPlaces, tripActive, tripMap, selectedTaxi, viewTaxi, showBoardingStop, editDestination, nearby, resolvingPlace, placeError, submitPlace, origin, searchStep, searchTab, setSearchTab, searchPlaces, chooseOrigin, chooseDestination, editOrigin, plannedFor, plannedLabel, departureDraft, plannerError, futureInfo, openPlanner, changeDeparture, applyDeparture, travelNow, splash, panel, setPanel, service, setService, travelMode, selectTravelMode, rank, route, setRoute, query, setQuery: changeQuery, category, compact, setCompact, recenter, setRecenter, account, setAccount, auth, setAuth, login, setLogin, saved, setSaved, setPendingSave, notice, setNotice, close, openRank, search, saveItem, completeSignIn, results, title };
+  return { tracking, selectedMatch, goBack, offline, selectTaxi, changeTaxiFilter, taxiFilter, setTaxiFilter, taxiResults, searchGroups, recentPlaces, tripActive, tripMap, selectedTaxi, viewTaxi, showBoardingStop, editDestination, nearby, resolvingPlace, placeError, submitPlace, origin, searchStep, searchTab, setSearchTab, searchPlaces, chooseOrigin, chooseDestination, editOrigin, plannedFor, plannedLabel, departureDraft, plannerError, futureInfo, openPlanner, changeDeparture, applyDeparture, travelNow, splash, panel, setPanel, service, setService, travelMode, selectTravelMode, rank, route, setRoute, query, setQuery: changeQuery, category, compact, setCompact, recenter, setRecenter, account, setAccount, auth, setAuth, login, setLogin, saved, setSaved, setPendingSave, notice, setNotice, close, openRank, search, saveItem, completeSignIn, results, title };
 }
 
 export type ExploreModel = ReturnType<typeof useExploreState>;

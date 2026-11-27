@@ -44,9 +44,10 @@ export function createMapDocument(attributionTop = 150) {
       if(first&&!tripPreview){following=true;map.setView(livePoint,${MAP_START_ZOOM});}else if(following&&!tripPreview){map.panTo(livePoint,{animate:true});}
     };
     function point(p){return [p.latitude,p.longitude];}
-    function fitTrip(){if(!tripPreview)return;var p=tripPreview;var points=[point(p.start),point(p.pickup)];if(p.stage==='overview'&&p.end){points.push(point(p.end));if(p.dropoff)points.push(point(p.dropoff));if(p.terminus)points.push(point(p.terminus));}map.fitBounds(L.latLngBounds(points),{paddingTopLeft:[38,155],paddingBottomRight:[38,map.getSize().y*(p.stage==='overview'?.60:.43)],maxZoom:17,animate:false});}
+    function fitTrip(){if(!tripPreview)return;var p=tripPreview;var points=[point(p.start),point(p.pickup)];if(p.stage==='walk'&&p.tracking)points.push(point(p.tracking.position));if(p.stage==='overview'&&p.end){points.push(point(p.end));if(p.dropoff)points.push(point(p.dropoff));if(p.terminus)points.push(point(p.terminus));}map.fitBounds(L.latLngBounds(points),{paddingTopLeft:[38,155],paddingBottomRight:[38,map.getSize().y*(p.stage==='overview'?.60:.55)],maxZoom:17,animate:false});}
     window.zillaSetTrip=function(preview){
       if(!preview&&!tripPreview)return;
+      if(preview&&tripPreview&&preview.stage==='walk'&&tripPreview.stage==='walk'&&preview.selectedId===tripPreview.selectedId&&JSON.stringify(preview.start)===JSON.stringify(tripPreview.start)&&JSON.stringify(preview.pickup)===JSON.stringify(tripPreview.pickup)){tripPreview=preview;updateFleet();return;}
       tripLayers.clearLayers();tripPreview=preview;following=false;
       rankMarkers.forEach(function(marker){if(preview){marker.remove();}else if(!map.hasLayer(marker)){marker.addTo(map);}});
       if(!preview){if(livePoint){following=true;map.setView(livePoint,15);}updateFleet();return;}
@@ -61,9 +62,11 @@ export function createMapDocument(attributionTop = 150) {
         if(p.arrivalWalkMetres>0){L.polyline([dropoff,end],{color:'#357d70',weight:4,dashArray:'3 9'}).addTo(tripLayers);L.circleMarker(dropoff,{radius:7,color:'white',weight:3,fillColor:'#0b5497',fillOpacity:1}).bindTooltip('Get off here · '+p.arrivalWalkMinutes+' min walk to your destination',{direction:'top'}).addTo(tripLayers);}
         L.circleMarker(end,{radius:8,color:'white',weight:3,fillColor:'#142d48',fillOpacity:1}).bindTooltip(p.arrivalWalkMetres===0?'Get off at your destination':'Your destination',{direction:'top'}).addTo(tripLayers);
       }
+      if(p.stage==='walk'&&p.tracking)L.polyline([point(p.tracking.position),pickup],{color:'#0b5497',weight:4,opacity:.5}).addTo(tripLayers);
       updateFleet();fitTrip();
     };
     function fleetPoint(item,now){
+      if(tripPreview&&tripPreview.stage==='walk'&&tripPreview.selectedId===item.id&&tripPreview.tracking)return point(tripPreview.tracking.position);
       var anchor=tripPreview?point(tripPreview.start):livePoint;if(!anchor)return null;
       var base=[anchor[0]+item.offset[0]*2.5,anchor[1]+item.offset[1]*2.5];
       if(item.status==='scheduled')return base;
