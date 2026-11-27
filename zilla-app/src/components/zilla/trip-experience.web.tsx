@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import NavigationButton from './navigation-button';
-import { demoWalk } from './trip-options';
+import { distanceKm, findBoardingAddress } from './local-places';
+import { demoPickup, demoWalk } from './trip-options';
 import type { ExploreModel } from './use-explore-state';
 import './trip-experience.css';
 
@@ -24,6 +25,31 @@ export default function TripExperience({ model: m }: { model: ExploreModel }) {
   const detail = m.panel === 'taxi';
   const walking = m.panel === 'walk';
   const boardingWalk = demoWalk(m.origin, taxi);
+  const pickup = demoPickup(m.origin, taxi);
+  const pickupLat = pickup?.latitude;
+  const pickupLon = pickup?.longitude;
+  const addressKey = `${pickupLat}:${pickupLon}`;
+  const [boardingAddress, setBoardingAddress] = useState<{ key: string; value: string | null } | null>(null);
+  useEffect(() => {
+    if (pickupLat === undefined || pickupLon === undefined || m.offline) return;
+    let active = true;
+    const key = `${pickupLat}:${pickupLon}`;
+    void findBoardingAddress({ latitude: pickupLat, longitude: pickupLon }).then(
+      (value) => { if (active) setBoardingAddress({ key, value }); },
+      () => { if (active) setBoardingAddress({ key, value: null }); },
+    );
+    return () => { active = false; };
+  }, [pickupLat, pickupLon, m.offline]);
+  const address = boardingAddress?.key === addressKey ? boardingAddress.value || 'Street address unavailable' : m.offline ? 'Street address unavailable offline' : 'Finding the street address…';
+  const directions: string[] = [];
+  if (pickup && m.origin?.latitude !== undefined && m.origin.longitude !== undefined) {
+    const start = { latitude: m.origin.latitude, longitude: m.origin.longitude };
+    const corner = { latitude: start.latitude, longitude: pickup.longitude };
+    const firstLeg = Math.round(distanceKm(start, corner) * 1000 / 10) * 10;
+    const secondLeg = Math.round(distanceKm(corner, pickup) * 1000 / 10) * 10;
+    if (firstLeg > 0) directions.push(`Head ${pickup.longitude >= start.longitude ? 'east' : 'west'} for about ${metres(firstLeg)}.`);
+    if (secondLeg > 0) directions.push(`Then head ${pickup.latitude >= start.latitude ? 'north' : 'south'} for about ${metres(secondLeg)} to the stop.`);
+  }
   const cheapestFare = m.taxiResults.length ? Math.min(...m.taxiResults.map((item) => item.fare)) : null;
   const showCheapest = cheapestFare !== null && m.taxiResults.some((item) => item.fare > cheapestFare);
   const soonestReachable = m.taxiResults.find((item) => demoWalk(m.origin, item).minutes <= item.pickupMinutes);
@@ -34,14 +60,12 @@ export default function TripExperience({ model: m }: { model: ExploreModel }) {
   const selectedVisible = m.taxiResults.some((item) => item.id === taxi.id);
   useEffect(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); }, []);
   const details = [
-    ['Board here', `Stop ${taxi.stop} · ${boardingWalk.minutes} min walk (${metres(boardingWalk.metres)})`],
     ['Time in the taxi', `About ${taxi.rideMinutes} min · arrive ${arrivalTime}`],
     ...(match.arrivalWalkMetres !== null && match.arrivalWalkMetres > 0 ? [
       ['Drop-off', `Drops you ${metres(match.arrivalWalkMetres)} from ${m.route.name}`],
       ...(match.dropoffLabel !== m.route.name ? [['Get off at', match.dropoffLabel]] : []),
       ['Walk after drop-off', `About ${match.arrivalWalkMinutes} min`],
     ] : []),
-    ...(taxi.transfers ? [['Taxi changes', `${taxi.transfers} change`]] : []),
   ];
   return <div className="web-trip" data-testid="web-trip">
     <NavigationButton model={m} />
@@ -51,11 +75,12 @@ export default function TripExperience({ model: m }: { model: ExploreModel }) {
       <div className="trip-grip" />
       <div className="trip-scroll">
         {m.offline ? <div className="trip-empty" role="status"><TripIcon name="offline" size={30} /><h2>You’re offline.</h2><p>Reconnect to refresh taxi information. Your journey is kept here.</p></div> : walking ? <>
-          <h2>Your boarding stop</h2><div className="trip-boarding"><TripIcon name="pin" size={27} /><div><strong>Boarding stop {taxi.stop}</strong><p>{boardingWalk.minutes} min walk · about {metres(boardingWalk.metres)}</p></div></div><p>To {taxi.finalDestination} · {taxi.plate} · R{taxi.fare} per person</p><p className="trip-note">Illustrative stop and path. Confirm the route and fare before boarding.</p>
+          <h2>Your boarding stop</h2><div className="trip-boarding"><TripIcon name="pin" size={27} /><div><strong>{address}</strong><p>{boardingWalk.minutes} min walk · about {metres(boardingWalk.metres)}</p></div></div><p>To {taxi.finalDestination} · {taxi.plate} · R{taxi.fare} per person</p><ol className="trip-walk-directions">{directions.map((step) => <li key={step}>{step}</li>)}</ol><p className="trip-note">Demo stop and walking path, not verified street directions.</p>
         </> : detail ? <>
           <div className="trip-detail-title"><span className="trip-small-taxi"><TripIcon name="taxi" size={25} /></span><div><h2>Taxi details</h2><div className="trip-header-badges"><span className="trip-plate">{taxi.plate}</span><span className={`taxi-status ${taxi.status}`}>{taxi.status === 'live' ? 'Live' : 'Scheduled'}</span>{!taxi.transfers && <span className="trip-direct">Direct</span>}</div></div></div>
           <div className={`trip-catchability ${mayMiss ? 'warning' : 'success'}`} role="status" data-testid="catchability"><strong>{mayMiss ? 'You may miss this one.' : 'You’ll make it.'}</strong><span>{mayMiss ? `${boardingWalk.minutes} min walk; taxi ${taxi.status === 'scheduled' ? 'departs' : 'arrives'} in ${taxi.pickupMinutes} min.${nextTaxi ? ` Next taxi: ${nextTaxi.pickupMinutes} min.` : ' Check another taxi.'}` : leaveIn > 0 ? `Leave in ${leaveIn} min to reach the stop in time.` : 'Leave now — there’s no extra time for the walk.'}</span></div>
           <div className="trip-metrics"><div><strong>R{taxi.fare}</strong><span>Fare per person</span></div><div><strong>{taxi.pickupMinutes} min</strong><span>{taxi.status === 'scheduled' ? 'Departs in' : 'Arrives at the stop in'}</span></div></div>
+          <button type="button" className="trip-boarding-address" onClick={m.showBoardingStop} aria-label={`Walking directions to boarding stop: ${address}`}><TripIcon name="pin" size={22} /><span><span className="trip-boarding-label">Boarding stop</span><strong>{address}</strong><span>{boardingWalk.minutes} min walk · {metres(boardingWalk.metres)} · View directions</span></span><TripIcon name="arrow" size={19} /></button>
           <dl className="trip-detail-rows">{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         </> : <>
           <h2>Taxis heading your way</h2>{m.plannedFor && <p className="trip-planned">{m.plannedLabel} SAST</p>}

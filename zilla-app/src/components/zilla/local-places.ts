@@ -104,3 +104,20 @@ export async function findPlace(query: string, near?: PlacePoint | null, localOn
   const data = await request('api/', params);
   return data.features!.map((feature) => featureToPlace(feature, near || undefined)).find((place): place is JourneyPlace => !!place && (!localOnly || !near || place.distanceKm! <= PLACE_RADIUS_KM)) || null;
 }
+
+/** Street address near the illustrative pickup; never invent an address if none is returned. */
+export async function findBoardingAddress(point: PlacePoint): Promise<string | null> {
+  const params = new URLSearchParams({ lat: String(point.latitude), lon: String(point.longitude), radius: '0.1', limit: '5', lang: 'en' });
+  const data = await request('reverse', params);
+  for (const feature of data.features || []) {
+    const props = feature.properties || {};
+    const coordinates = feature.geometry?.coordinates;
+    const candidate = { latitude: coordinates?.[1], longitude: coordinates?.[0] };
+    const street = text(props.street) || (props.osm_key === 'highway' ? text(props.name) : '');
+    if (!street || !hasCoordinates(candidate) || distanceKm(point, candidate) > 0.15) continue;
+    const address = [text(props.housenumber), street].filter(Boolean).join(' ');
+    const city = text(props.city) || text(props.town) || text(props.village);
+    return `Near ${[address, city].filter(Boolean).join(', ')}`;
+  }
+  return null;
+}
