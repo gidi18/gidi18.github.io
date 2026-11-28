@@ -1,0 +1,17 @@
+.parcel-sheet { height:76%; }
+.parcel-sheet fieldset label+label { margin-top:12px; }
+.parcel-timeline { display:flex; flex-direction:column; gap:0; list-style:none; margin:20px 0; padding:0; }
+.parcel-timeline li { display:flex; align-items:center; gap:12px; padding:9px 0; color:#738396; font-size:12px; }
+.parcel-timeline li > span { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; background:#edf1f5; font-size:11px; }
+.parcel-timeline .complete { color:var(--zilla-ocean); font-weight:650; }
+.parcel-timeline .complete > span { background:var(--zilla-ocean); color:white; }
+.parcel-timeline [aria-current=step] { background:#f0f6fb; border-radius:10px; padding-left:8px; }
+.parcel-code { display:flex; flex-direction:column; gap:9px; border:1px dashed #9bb8ce; border-radius:14px; padding:16px; margin:16px 0; color:var(--zilla-ocean); }
+.parcel-code > span { font-size:10px; letter-spacing:1px; }
+.parcel-code > strong { font-size:30px; letter-spacing:5px; font-variant-numeric:tabular-nums; }
+.parcel-code small,.parcel-address { font-size:11px; color:#607386; line-height:17px; }
+.parcel-address { display:block; margin-top:5px; font-weight:400; }
+.parcel-demo-controls { border:1px solid #cfdfec; border-radius:14px; padding:15px; margin:20px 0 5px; font-size:13px; color:var(--zilla-ocean); }
+.zilla-app .trip-scroll .parcel-demo-controls p { font-size:11px; line-height:17px; margin:7px 0 12px; }
+.zilla-app .parcel-next { display:block; width:100%; border-radius:10px; padding:12px; background:var(--zilla-pale); color:var(--zilla-ocean); font-size:12px; font-weight:650; }
+.zilla-app .trip-scroll .long-arrival-note { color:#607386; font-size:12px; line-height:19px; margin-top:15px; }
