@@ -31,3 +31,7 @@
 .hire-saved strong { color:var(--zilla-ocean); font-size:17px; }
 .hire-saved small { font-size:11px; color:#607386; }
 @media(max-width:350px) { .hire-fields { grid-template-columns:1fr; } .hire-sheet { height:76%; } }
+.hire-receipt { background:#fff; border:1px solid #d9e4ed; border-bottom:3px dashed #c6d8e7; border-radius:16px 16px 3px 3px; padding:0 16px 18px; margin:16px 0; box-shadow:0 5px 20px #142d4807; }
+.hire-receipt .hire-status { background:transparent; border-radius:0; border-bottom:1px dashed #cbdbe8; padding:18px 0; margin:0; }
+.hire-receipt .trip-detail-rows dd { max-width:62%; }
+.hire-receipt .hire-help { margin-top:12px; }

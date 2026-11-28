@@ -49,3 +49,9 @@
 @media(max-width:350px) { .landing-trip-settings { grid-template-columns:1fr; } .vehicle-picture { width:62px; } .parcel-how { gap:5px; } }
 .travel-sheet.service-mode { height:min(680px,76%); }
 .map-expanded .travel-sheet.service-mode { height:128px; }
+.hire-centred-people { display:flex; flex-direction:column; align-items:center; gap:13px; padding:8px 0 16px; color:#607386; font-size:11px; }
+.hire-centred-people > div { display:flex; align-items:center; gap:30px; }
+.hire-centred-people strong { display:flex; flex-direction:column; align-items:center; gap:5px; min-width:75px; font-size:30px; line-height:1; color:var(--zilla-ink); }
+.hire-centred-people small { font-size:11px; font-weight:400; color:#607386; }
+.zilla-app .hire-centred-people button { width:43px; height:43px; padding:0; border-radius:50%; color:var(--zilla-ocean); background:var(--zilla-pale); font-size:25px; }
+.landing-vehicles.hire-two-vehicles { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:16px; }
