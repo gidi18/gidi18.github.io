@@ -134,7 +134,7 @@ export function useExploreState({ position = null, offline = false, locating = f
   function completeSignIn() {
     setAccount(true); setAuth(false);
     if (pendingSave) { setSaved((items) => items.includes(pendingSave) ? items : [...items, pendingSave]); setNotice('Your place is saved'); }
-    else setNotice('Welcome to your preview account');
+    else setNotice('Welcome to Zilla');
     setPendingSave(null);
   }
   const results = destinations.filter((item) => (!category || item.area === category) && `${item.name} ${item.area}`.toLowerCase().includes(query.toLowerCase().trim()));

@@ -24,5 +24,5 @@ export default function CityMap({ onRank, recenter, position, trip = null, onlin
   useEffect(() => { frame.current?.contentWindow?.postMessage({ type: 'zilla-location', position }, window.location.origin); }, [position]);
   useEffect(() => { frame.current?.contentWindow?.postMessage({ type: 'zilla-trip', trip }, window.location.origin); }, [trip]);
   useEffect(() => { frame.current?.contentWindow?.postMessage({ type: 'zilla-online', online }, window.location.origin); }, [online]);
-  return <iframe ref={frame} srcDoc={html} title="Zilla map with demo taxi routes and pickup stops" className="zilla-map" style={{ border: 0, display: 'block' }} />;
+  return <iframe ref={frame} srcDoc={html} title="Zilla map with taxi routes and pickup stops" className="zilla-map" style={{ border: 0, display: 'block' }} />;
 }

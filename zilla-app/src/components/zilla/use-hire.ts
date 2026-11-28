@@ -25,7 +25,7 @@ export function useHire(m: ExploreModel) {
   function start(type: HireDraft['type'] = 'once') { setDraft(d=>({...d,type}));setQuote(null);setStep('form');setError('');m.setPanel('hire'); }
   function update(patch: Partial<HireDraft>) { setDraft(d=>({...d,...patch}));setError(''); }
   function requestQuote() {
-    if(m.offline) { setError('Reconnect to request a demo quote.');return; }
+    if(m.offline) { setError('Reconnect to request a quote.');return; }
     if (!validDraft(draft)) { setError('Complete all pickup points and trip details.');return; }
     if(departureToDate(`${draft.start}T${draft.time}`).getTime() <= Date.now()) { setError('Choose a pickup date and time in the future.');return; }
     if(draft.type==='recurring') {

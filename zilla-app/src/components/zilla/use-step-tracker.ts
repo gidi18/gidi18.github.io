@@ -15,7 +15,7 @@ export function useStepTracker(onNotice:(message:string)=>void){
   function demoWalk(){const{day,p}=current();apply({...p,days:p.days.map((n,i)=>i===day?Math.min(200000,n+500):n)});}
   function setGoal(goal:number){if(![9000,12000,15000,20000].includes(goal))return;const{p}=current();apply({...p,goal});}
   function refreshWeek(){const{p}=current();if(p.week!==progress.week)save(p);}
-  function reset(){const{week,day}=weekInfo(new Date());save({...sampleProgress(week,day),browserAlerts:progress.browserAlerts});setMessage('Sample progress reset.');}
+  function reset(){const{week,day}=weekInfo(new Date());save({...sampleProgress(week,day),browserAlerts:progress.browserAlerts});setMessage('Progress reset.');}
   async function enableAlerts(){if(typeof Notification==='undefined'){setMessage('Browser alerts are unavailable here. Goal celebrations will still appear in Zilla.');return;}try{const permission=await Notification.requestPermission();if(permission==='granted'){save({...current().p,browserAlerts:true});setMessage('Browser goal alerts enabled while Zilla is open.');}else{setMessage('Browser alerts were not enabled. You’ll still see goal celebrations in Zilla.');}}catch{setMessage('Browser alerts are unavailable here. Goal celebrations will still appear in Zilla.');}}
   function disableAlerts(){save({...current().p,browserAlerts:false});setMessage('Browser alerts turned off. In-app celebrations stay on.');}
   return{progress,total,distance,percent,message,demoWalk,setGoal,refreshWeek,reset,enableAlerts,disableAlerts};

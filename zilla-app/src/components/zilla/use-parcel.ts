@@ -5,7 +5,7 @@ import { distanceKm } from './local-places';
 import type { ExploreModel } from './use-explore-state';
 import type { TripMapPreview } from './trip-options';
 import type { DevicePosition } from './location-types';
-export const parcelRanks = longDistanceTowns.map(t=>({id:t.id,name:`${t.name} taxi rank`,address:`${t.name} town centre · demo point`,latitude:t.latitude!,longitude:t.longitude!}));
+export const parcelRanks = longDistanceTowns.map(t=>({id:t.id,name:`${t.name} taxi rank`,address:`${t.name} town centre`,latitude:t.latitude!,longitude:t.longitude!}));
 export const parcelStages=['Awaiting drop-off','At the rank','In transit','Ready for collection','Collected'];
 export type ParcelDraft={from:string;to:string;size:'small'|'medium'|'large';description:string;recipient:string;phone:string;date:string;time:string};
 export type ParcelRecord={reference:string;code:string;draft:ParcelDraft;fare:number;arrival:string;stage:number};
@@ -27,7 +27,7 @@ export function useParcel(m:ExploreModel,position:DevicePosition|null){
   const map=useMemo<TripMapPreview|null>(()=>active&&!list&&toRank?{mode:'long-distance',rankName:fromRank.name,start:fromRank,pickup:fromRank,end:toRank,stage:'overview',selectedId:'',plate:'',stop:'',walkMinutes:0,dropoff:null,terminus:null,finalDestination:toRank.name,arrivalWalkMetres:null,arrivalWalkMinutes:null}:null,[active,list,fromRank,toRank]);
   function update(patch:Partial<ParcelDraft>){setDraft(d=>({...d,...patch}));setError('');}
   function start(){setRecord(null);setStep('form');setError('');setEnteredCode('');m.setPanel('parcel');}
-  function review(){if(m.offline){setError('Reconnect to check departures.');return;}if(!validDraft(current)){setError('Choose different sending and collection ranks and complete the parcel details.');return;}if(!/^\d{7,15}$/.test(current.phone.replace(/\D/g,''))){setError('Enter a sample phone number with 7–15 digits.');return;}if(departureToDate(`${current.date}T${current.time}`).getTime()<=Date.now()){setError('Choose a future departure.');return;}setStep('review');setError('');}
+  function review(){if(m.offline){setError('Reconnect to check departures.');return;}if(!validDraft(current)){setError('Choose different sending and collection ranks and complete the parcel details.');return;}if(!/^\d{7,15}$/.test(current.phone.replace(/\D/g,''))){setError('Enter a phone number with 7–15 digits.');return;}if(departureToDate(`${current.date}T${current.time}`).getTime()<=Date.now()){setError('Choose a future departure.');return;}setStep('review');setError('');}
   function save(next:ParcelRecord[]){setParcels(next);try{localStorage.setItem(storageKey,JSON.stringify(next));setWarning('');}catch{setWarning('Browser storage is unavailable. Parcel details will only last until refresh.');}}
   function confirm(){if(m.offline||!validDraft(current))return;if(departureToDate(`${current.date}T${current.time}`).getTime()<=Date.now()){setError('This departure has passed. Go back and choose another.');return;}const item:ParcelRecord={reference:`ZP-${crypto.randomUUID().slice(0,8).toUpperCase()}`,code:String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0'),draft:{...current,description:current.description.trim(),recipient:current.recipient.trim(),phone:current.phone.trim()},fare,arrival,stage:0};save([item,...parcels].slice(0,20));setRecord(item);setStep('tracking');}
   function showParcels(){m.setPanel('my-parcels');}

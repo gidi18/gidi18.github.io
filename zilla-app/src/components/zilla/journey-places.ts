@@ -5,18 +5,18 @@ export type JourneyPlace = { id: string; name: string; detail: string; latitude?
 export type JourneyLocation = { position: DevicePosition | null; requesting: boolean; error: string; request: (onFix?: (position: DevicePosition) => void) => void | Promise<void>; cancelPendingFix: () => void };
 
 export const suggestedStarts: JourneyPlace[] = [
-  { id: 'johannesburg-cbd', name: 'Johannesburg CBD', detail: 'City centre · sample place' },
-  ...ranks.map((rank) => ({ id: rank.id, name: rank.name, detail: `${rank.area} · sample rank`, latitude: rank.lat, longitude: rank.lng })),
-  ...destinations.map((place) => ({ id: place.id, name: place.name, detail: `${place.area} · sample place` })),
+  { id: 'johannesburg-cbd', name: 'Johannesburg CBD', detail: 'City centre' },
+  ...ranks.map((rank) => ({ id: rank.id, name: rank.name, detail: `${rank.area}`, latitude: rank.lat, longitude: rank.lng })),
+  ...destinations.map((place) => ({ id: place.id, name: place.name, detail: `${place.area}` })),
 ];
 
 export function customPlace(name: string): JourneyPlace {
-  return { id: `custom:${name.trim().toLowerCase()}`, name: name.trim(), detail: 'Your chosen place · preview' };
+  return { id: `custom:${name.trim().toLowerCase()}`, name: name.trim(), detail: 'Your chosen place' };
 }
 
 export function placeToDestination(place: JourneyPlace, mode: string): Destination {
   return (place.source !== 'osm' && destinations.find((item) => item.name.toLowerCase() === place.name.toLowerCase())) || {
-    id: place.id, name: place.name, area: mode, rank: 'No sample boarding rank for this journey', fare: 'Unavailable', time: 'Unavailable', custom: true,
+    id: place.id, name: place.name, area: mode, rank: 'Boarding rank unavailable for this journey', fare: 'Unavailable', time: 'Unavailable', custom: true,
   };
 }
 
