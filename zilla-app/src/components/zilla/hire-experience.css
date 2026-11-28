@@ -1,0 +1,33 @@
+.hire-sheet { height:76%; }
+.hire-form { display:flex; flex-direction:column; gap:17px; margin-top:18px; }
+.hire-form label { display:flex; flex-direction:column; gap:7px; min-width:0; font-size:12px; font-weight:600; color:var(--zilla-ink); }
+.hire-form input,.hire-form select { width:100%; min-width:0; box-sizing:border-box; padding:12px; border:1px solid #cfdfec; border-radius:11px; background:white; color:var(--zilla-ink); font:inherit; margin:0; }
+.hire-form fieldset { border:0; padding:0; margin:0; min-width:0; }
+.hire-form legend { color:var(--zilla-ink); font-size:12px; font-weight:650; margin-bottom:9px; }
+.hire-types,.hire-days { display:flex; gap:6px; }
+.zilla-app .hire-types button,.zilla-app .hire-days button { background:var(--zilla-pale); color:var(--zilla-ocean); font-size:12px; padding:11px 9px; border-radius:10px; flex:1; }
+.zilla-app .hire-types button.active,.zilla-app .hire-days button.active { background:var(--zilla-ocean); color:white; }
+.zilla-app .hire-days button { font-size:10px; padding:11px 2px; }
+.hire-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.hire-pickup { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.hire-pickup label { flex:1; }
+.zilla-app .hire-remove { background:var(--zilla-pale); color:var(--zilla-ocean); font-size:24px; padding:7px 13px; border-radius:10px; margin-top:20px; }
+.zilla-app .hire-link { color:var(--zilla-ocean); background:transparent; padding:8px 0; font-size:12px; font-weight:600; }
+.hire-help { color:#607386; font-size:11px; line-height:17px; font-weight:400; }
+.hire-form label.hire-checkbox { flex-direction:row; align-items:center; gap:10px; }
+.hire-checkbox input { width:19px; height:19px; accent-color:var(--zilla-ocean); }
+.zilla-app .trip-scroll .hire-error { color:#985118; font-size:12px; background:#fff3df; padding:11px; border-radius:10px; margin-top:12px; }
+.hire-status { background:var(--zilla-pale); border-radius:14px; padding:14px; margin:16px 0; color:var(--zilla-ocean); }
+.hire-status.accepted { background:#eaf5ed; color:#24613a; }
+.zilla-app .trip-scroll .hire-status p { color:inherit; font-size:12px; margin-top:7px; }
+.hire-price { display:flex; flex-direction:column; gap:7px; margin:20px 0; color:#607386; font-size:12px; }
+.hire-price strong { font-size:32px; color:var(--zilla-ocean); }
+.hire-price small { font-size:11px; line-height:17px; }
+.hire-stop { display:block; margin-bottom:5px; }
+.hire-subheading { font-size:15px; color:var(--zilla-ocean); margin:20px 0 10px; }
+.hire-inclusions { padding-left:19px; color:var(--zilla-ink); font-size:12px; line-height:23px; }
+.hire-list { display:flex; flex-direction:column; gap:12px; margin:18px 0; }
+.zilla-app .hire-saved { display:flex; flex-direction:column; gap:8px; width:100%; text-align:left; border:1px solid #cfdfec; background:white; color:var(--zilla-ink); border-radius:18px; padding:17px; font-size:12px; }
+.hire-saved strong { color:var(--zilla-ocean); font-size:17px; }
+.hire-saved small { font-size:11px; color:#607386; }
+@media(max-width:350px) { .hire-fields { grid-template-columns:1fr; } .hire-sheet { height:76%; } }
