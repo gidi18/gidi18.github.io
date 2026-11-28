@@ -1,4 +1,5 @@
 import { MAP_ATTRIBUTION, MAP_CENTER, MAP_START_ZOOM, MAP_TILE_URL } from './map-config';
+import { parcelRanks } from './use-parcel';
 import { demoTaxis } from './trip-options';
 import { TAXI_MARKER_IMAGE } from './taxi-marker-asset';
 
@@ -26,6 +27,9 @@ export function createMapDocument(attributionTop = 150) {
     var loaded=false;
     var timer=setTimeout(function(){if(!loaded)showError();},12000);
     tiles.on('tileload',function(){loaded=true;clearTimeout(timer);document.getElementById('status')?.remove();});
+    var parcelRankData=${scriptValue(parcelRanks)};var parcelRankLayers=L.layerGroup().addTo(map);var parcelRanksVisible=false;var parcelSelectedRank='';
+    function fitParcelRank(){if(!parcelRanksVisible||tripPreview)return;var anchor=livePoint||[-26.5333,29.9833];var closest=parcelRankData.find(function(rank){return rank.id===parcelSelectedRank;})||parcelRankData.slice().sort(function(a,b){return map.distance(anchor,[a.latitude,a.longitude])-map.distance(anchor,[b.latitude,b.longitude]);})[0];map.setView([closest.latitude,closest.longitude],14,{animate:false});map.panBy([0,map.getSize().y*.32],{animate:false});}
+    window.zillaShowParcelRanks=function(visible,rankId){parcelSelectedRank=rankId||'';var previous=parcelRanksVisible;parcelRanksVisible=visible===true;parcelRankLayers.clearLayers();if(!visible){if(previous&&!tripPreview&&livePoint)map.setView(livePoint,15);return;}parcelRankData.forEach(function(rank){L.marker([rank.latitude,rank.longitude],{title:rank.name,icon:L.divIcon({className:'rank-pin',html:taxi,iconSize:[42,42],iconAnchor:[21,21]})}).bindTooltip(rank.name,{direction:'top'}).addTo(parcelRankLayers);});fitParcelRank();updateFleet();};
     var ranks=[];
     var taxi='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"><path d="m5 15 2-9h10l2 9M4 15h16v5H4ZM8 6V4h8v2M8 16h1m6 0h1"/></svg>';
     var rankMarkers=[];
@@ -41,6 +45,7 @@ export function createMapDocument(attributionTop = 150) {
       if(accuracyCircle)accuracyCircle.remove();
       if(Number.isFinite(position.accuracy)&&position.accuracy>0)accuracyCircle=L.circle(livePoint,{radius:Math.min(position.accuracy,5000),color:'#0b5497',weight:1,opacity:.2,fillOpacity:.07,interactive:false}).addTo(map);
       updateFleet();
+      if(parcelRanksVisible&&!tripPreview){fitParcelRank();following=false;return;}
       if(first&&!tripPreview){following=true;map.setView(livePoint,${MAP_START_ZOOM});}else if(following&&!tripPreview){map.panTo(livePoint,{animate:true});}
     };
     function point(p){return [p.latitude,p.longitude];}
@@ -79,7 +84,7 @@ export function createMapDocument(attributionTop = 150) {
     }
     function updateFleet(){
       fleetData.forEach(function(item){
-        var selected=!!tripPreview&&tripPreview.selectedId===item.id;var visible=tripPreview?.mode!=='long-distance'&&!!(tripPreview||livePoint)&&(item.status==='live'||selected);var marker=fleetMarkers[item.id];
+        var selected=!!tripPreview&&tripPreview.selectedId===item.id;var visible=!parcelRanksVisible&&tripPreview?.mode!=='long-distance'&&!!(tripPreview||livePoint)&&(item.status==='live'||selected);var marker=fleetMarkers[item.id];
         if(!visible){if(marker)marker.remove();return;}
         var coordinates=fleetPoint(item,Date.now());
         if(!marker){marker=L.marker(coordinates,{interactive:false,title:item.name,icon:L.divIcon({className:'taxi-marker',html:'<img class="taxi-vehicle" src="'+taxiMarkerImage+'" alt="" draggable="false">',iconSize:[40,40],iconAnchor:[20,20]})});marker.zillaHeading=0;fleetMarkers[item.id]=marker;}
@@ -97,8 +102,8 @@ export function createMapDocument(attributionTop = 150) {
     window.addEventListener('unload',function(){clearInterval(fleetTimer);});
     map.on('dragstart',function(){following=false;});
     window.zillaRecenter=function(){following=!!livePoint;map.flyTo(livePoint||center,${MAP_START_ZOOM});};
-    window.addEventListener('message',function(event){if(event.source!==window.parent)return;if(event.data&&event.data.type==='zilla-recenter')window.zillaRecenter();if(event.data&&event.data.type==='zilla-location')window.zillaSetLocation(event.data.position);if(event.data&&event.data.type==='zilla-online')window.zillaSetOnline(event.data.online);if(event.data&&event.data.type==='zilla-trip')window.zillaSetTrip(event.data.trip);});
-    window.addEventListener('resize',function(){map.invalidateSize();fitTrip();});
+    window.addEventListener('message',function(event){if(event.source!==window.parent)return;if(event.data&&event.data.type==='zilla-parcel-ranks')window.zillaShowParcelRanks(event.data.visible,event.data.rankId);if(event.data&&event.data.type==='zilla-recenter')window.zillaRecenter();if(event.data&&event.data.type==='zilla-location')window.zillaSetLocation(event.data.position);if(event.data&&event.data.type==='zilla-online')window.zillaSetOnline(event.data.online);if(event.data&&event.data.type==='zilla-trip')window.zillaSetTrip(event.data.trip);});
+    window.addEventListener('resize',function(){map.invalidateSize();if(parcelRanksVisible)fitParcelRank();else fitTrip();});
     send({type:'ready'});
   } catch(error) { showError(); }
   </script></body></html>`;

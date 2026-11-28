@@ -15,7 +15,7 @@ function readParcels():ParcelRecord[]{if(typeof window==='undefined')return[];tr
 export function useParcel(m:ExploreModel,position:DevicePosition|null){
   const [openedAt]=useState(()=>new Date());const today=toDepartureValue(openedAt).slice(0,10);const nowTime=toDepartureValue(openedAt).slice(11,16);
   const initialDate=departureSlots.some(t=>t>nowTime)?today:toDepartureValue(new Date(openedAt.getTime()+86400000)).slice(0,10);
-  const [draft,setDraft]=useState<ParcelDraft>({from:'',to:'',size:'small',description:'',recipient:'',phone:'',date:initialDate,time:''});
+  const [draft,setDraft]=useState<ParcelDraft>({from:'',to:'',size:'medium',description:'',recipient:'',phone:'',date:initialDate,time:''});
   const [parcels,setParcels]=useState(readParcels);const [record,setRecord]=useState<ParcelRecord|null>(null);const [step,setStep]=useState<'form'|'review'|'tracking'>('form');const [error,setError]=useState('');const [warning,setWarning]=useState('');const [enteredCode,setEnteredCode]=useState('');
   const suggestedRank=position?longDistanceRank(position).name:'Ermelo taxi rank';const from=parcelRanks.find(r=>r.id===draft.from)||parcelRanks.find(r=>r.name===suggestedRank)||parcelRanks[0];
   const times=draft.date<today?[]:departureSlots.filter(t=>draft.date!==today||t>nowTime);const time=times.includes(draft.time)?draft.time:times[0]||'';

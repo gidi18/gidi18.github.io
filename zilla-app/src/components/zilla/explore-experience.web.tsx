@@ -4,12 +4,13 @@ import './explore-experience.css';
 import { useNetworkState } from 'expo-network';
 import DiscoveryStatus from './discovery-status';
 import NavigationButton from './navigation-button';
-import CityMap from './city-map';
+import CityMap from './city-map.web';
 import TripExperience from './trip-experience';
 import LongDistanceExperience from './long-distance-experience.web';
 import { useLongDistance } from './use-long-distance';
 import { useHire } from './use-hire';
 import StepTracker from './step-tracker.web';
+import { HireLanding, ParcelLanding } from './service-landings.web';
 import { useParcel } from './use-parcel';
 import ParcelExperience from './parcel-experience.web';
 import HireExperience from './hire-experience.web';
@@ -104,12 +105,12 @@ export default function ExploreExperience() {
     <main className={`zilla-app ${compact ? 'map-expanded' : ''} ${journey.tripActive || longDistance.active || hire.active || parcel.active ? 'trip-active' : ''}`}>
       <div className="explore-scroll">
       <section className="map-region" aria-label="Explore the map">
-        <CityMap onRank={openRank} recenter={recenter} position={location.position} trip={parcel.active ? parcel.map : longDistance.active ? longDistance.map : journey.tripMap} online={!offline} />
+        <CityMap onRank={openRank} recenter={recenter} position={location.position} trip={parcel.active ? parcel.map : longDistance.active ? longDistance.map : journey.tripMap} online={!offline} showParcelRanks={service === 'parcel' && !panel} parcelRankId={parcel.fromRank.id} />
 
         {!panel && !auth && <div className="discovery-status"><DiscoveryStatus offline={offline} location={location} onManual={() => search()} /></div>}
       </section>
 
-      {!panel && !auth && <section ref={sheet} className={`travel-sheet ${sheetDrag ? 'dragging' : ''}`} aria-label="Travel options" style={{ height: sheetDrag || undefined }}>
+      {!panel && !auth && <section ref={sheet} className={`travel-sheet ${service !== 'core' ? 'service-mode' : ''} ${sheetDrag ? 'dragging' : ''}`} aria-label="Travel options" style={{ height: sheetDrag || undefined }}>
         <div className="sheet-grip" onWheel={(event) => { if (event.deltaY < -10) setCompact(false); else if (event.deltaY > 10) setCompact(true); }}
           onPointerDown={(event) => { gesture.current = { y: event.clientY, time: performance.now(), pointer: event.pointerId, height: sheet.current?.getBoundingClientRect().height || 128, maxHeight: Math.min(440, Math.max(200, (sheet.current?.parentElement?.clientHeight || 605) - 165)) }; dragged.current = false; }}
           onPointerMove={(event) => { if (!gesture.current || gesture.current.pointer !== event.pointerId) return; const distance = event.clientY - gesture.current.y; if (Math.abs(distance) > 7) { dragged.current = true; event.currentTarget.setPointerCapture(event.pointerId); } setSheetDrag(Math.max(128, Math.min(gesture.current.maxHeight, gesture.current.height - distance))); }}
@@ -131,7 +132,7 @@ export default function ExploreExperience() {
                 <button className={`core-card ${travelMode === 'Local travel' ? 'selected' : ''}`} aria-pressed={travelMode === 'Local travel'} onClick={() => selectTravelMode('Local travel')}><span className="eyebrow">ZILLA</span><h2>Local travel</h2><span className="card-bottom"><span>Routes, fares, ranks</span><Icon name="route" size={30} /></span></button>
                 <button className={`core-card ${travelMode === 'Long distance' ? 'selected' : ''}`} aria-pressed={travelMode === 'Long distance'} onClick={() => selectTravelMode('Long distance')}><span className="eyebrow">ZILLA</span><h2>Long distance</h2><span className="card-bottom"><span>Plan the full trip</span><Icon name="pin" size={29} /></span></button>
               </div>
-            </> : service === 'hire' ? <div className="service-preview"><h2>A taxi for your whole group.</h2><p>Hire a taxi with a driver for an outing, or arrange regular school and work trips.</p><button className="primary-button" onClick={() => hire.start('once')}>Once-off trip</button><button className="secondary-button" onClick={() => hire.start('recurring')}>Recurring transport</button><button className="text-button" onClick={hire.showHires}><Icon name="taxi" />My hires{hire.hires.length ? ` (${hire.hires.length})` : ''}</button></div> : <div className="service-preview"><h2>A new way to send.</h2><p>Send from one taxi rank to another. Choose a departure and give your recipient a collection code.</p><button className="primary-button" onClick={parcel.start}>Send a parcel</button><button className="secondary-button" onClick={parcel.showParcels}><Icon name="parcel" />My parcels{parcel.parcels.length ? ` (${parcel.parcels.length})` : ''}</button></div>}
+            </> : service === 'hire' ? <HireLanding hire={hire} /> : <ParcelLanding parcel={parcel} />}
           </div>
         </>}
         </div>
@@ -179,7 +180,7 @@ export default function ExploreExperience() {
           {(panel === 'hire' || panel === 'parcel') && <div className="empty-state"><Icon name={panel === 'hire' ? 'taxi' : 'parcel'} size={44} /><h3>{panel === 'hire' ? 'Room for your whole crew.' : 'A new way to send.'}</h3><p>{panel === 'hire' ? 'Group trips, events and shared journeys. This is where the hire experience will live.' : 'Sending parcels by taxi is part of the Zilla idea. We’ll shape this experience next.'}</p><button className="secondary-button" onClick={close}>Back to exploring</button></div>}
         </>}
       </div></div>}
-      <StepTracker available={!splash && !auth && panel !== 'menu'} onNotice={setNotice} />
+      <StepTracker available={service === 'core' && !hire.active && !parcel.active && !splash && !auth && panel !== 'menu'} onNotice={setNotice} />
       {notice && <div className="toast" role="status">{notice}</div>}
       {splash && <div className="zilla-splash" aria-label="Zilla is opening"><div className="splash-logo">Zilla</div><span>Know Before You Go</span></div>}
     </main>
