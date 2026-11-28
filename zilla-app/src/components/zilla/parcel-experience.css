@@ -15,3 +15,50 @@
 .zilla-app .trip-scroll .parcel-demo-controls p { font-size:11px; line-height:17px; margin:7px 0 12px; }
 .zilla-app .parcel-next { display:block; width:100%; border-radius:10px; padding:12px; background:var(--zilla-pale); color:var(--zilla-ocean); font-size:12px; font-weight:650; }
 .zilla-app .trip-scroll .long-arrival-note { color:#607386; font-size:12px; line-height:19px; margin-top:15px; }
+.parcel-track-form { display:flex; flex-direction:column; gap:10px; padding:16px; margin:15px 0 20px; background:white; border:1px solid #d4e2ed; border-radius:18px; }
+.parcel-track-form label { font-size:11px; color:#607386; }
+.parcel-track-form input { width:100%; min-width:0; border:1px solid #d4e2ed; border-radius:11px; background:#fff; color:var(--zilla-ink); padding:13px; font-size:14px; letter-spacing:.3px; }
+.zilla-app .parcel-track-form button { width:100%; padding:13px; background:var(--zilla-ocean); color:white; border-radius:99px; font-size:13px; font-weight:700; }
+.parcel-track-form small { font-size:10px; line-height:16px; color:#738699; }
+.parcel-direction-tabs { display:flex; gap:5px; padding:4px; background:var(--zilla-pale); border-radius:13px; margin:16px 0; }
+.zilla-app .parcel-direction-tabs button { display:flex; flex:1; align-items:center; justify-content:center; gap:7px; padding:11px 5px; background:transparent; color:var(--zilla-ocean); border-radius:10px; font-size:12px; font-weight:650; }
+.zilla-app .parcel-direction-tabs button.active { background:var(--zilla-ocean); color:white; }
+.parcel-direction-tabs span { font-size:10px; opacity:.8; }
+.parcel-saved-list { display:flex; flex-direction:column; gap:11px; }
+.zilla-app .parcel-saved-card { display:flex; flex-direction:column; gap:9px; width:100%; text-align:left; background:white; border:1px solid #d5e2ed; border-radius:17px; padding:16px; color:var(--zilla-ink); font-size:11px; line-height:17px; }
+.parcel-saved-card > strong { font-size:15px; }
+.parcel-saved-card > span:not(.parcel-status) { color:#607386; }
+.parcel-saved-card > small { color:var(--zilla-ocean); font-size:10px; font-weight:600; }
+.parcel-status { align-self:flex-start; background:var(--zilla-pale); color:var(--zilla-ocean); padding:5px 8px; border-radius:6px; font-size:10px; font-weight:650; }
+.parcel-status.ready { background:#eaf5ed; color:#24613a; }
+.parcel-shortcuts { display:flex; flex-direction:column; gap:6px; margin:18px 0 6px; }
+.zilla-app .parcel-shortcuts button { text-align:left; padding:11px 0; border-bottom:1px solid #dfe9f0; background:transparent; color:var(--zilla-ocean); font-size:12px; font-weight:600; }
+.parcel-empty { padding:22px 6px; text-align:center; color:#607386; font-size:12px; }
+.zilla-app .parcel-empty p { margin-top:9px; font-size:12px; }
+.parcel-rank-search { display:flex; flex-direction:column; gap:9px; font-size:11px; color:#607386; margin:18px 0; }
+.parcel-rank-search input { min-width:0; width:100%; border:1px solid #d4e2ed; background:white; color:var(--zilla-ink); border-radius:12px; padding:13px; font-size:14px; }
+.parcel-rank-list { display:flex; flex-direction:column; gap:11px; }
+.zilla-app .parcel-rank-list button { display:flex; flex-direction:column; gap:8px; width:100%; border:1px solid #d4e2ed; background:white; border-radius:15px; color:var(--zilla-ink); padding:15px; text-align:left; font-size:13px; }
+.parcel-rank-list span { font-size:11px; color:#607386; }
+.parcel-rank-list small { color:var(--zilla-ocean); font-size:10px; }
+.parcel-rank-detail { display:flex; flex-direction:column; gap:10px; padding:17px; background:var(--zilla-pale); border-radius:16px; margin:15px 0; color:var(--zilla-ocean); }
+.parcel-rank-detail > span { font-size:9px; letter-spacing:1px; }
+.parcel-rank-detail > strong { font-size:18px; }
+.parcel-how-send { padding-left:20px; color:var(--zilla-ocean); margin:22px 0 10px; }
+.parcel-how-send li { padding:0 0 21px 5px; font-size:14px; }
+.zilla-app .parcel-how-send p { font-size:12px; line-height:20px; margin-top:8px; }
+.parcel-tracking-status { background:var(--zilla-pale); color:var(--zilla-ocean); border-radius:16px; padding:16px; margin:16px 0; display:flex; flex-direction:column; gap:9px; }
+.parcel-tracking-status.ready { background:#eaf5ed; color:#24613a; }
+.parcel-tracking-status > span { font-size:9px; font-weight:650; letter-spacing:1px; }
+.parcel-tracking-status > strong { font-size:20px; }
+.zilla-app .parcel-tracking-status p { color:inherit; font-size:12px; line-height:18px; }
+.parcel-tracking-reference { display:flex; flex-direction:column; gap:8px; padding:14px 0; color:var(--zilla-ink); }
+.parcel-tracking-reference > span { color:#738699; font-size:9px; letter-spacing:1px; }
+.parcel-tracking-reference > strong { font-size:20px; letter-spacing:1px; user-select:all; }
+.parcel-tracking-reference small { color:#607386; font-size:10px; }
+.zilla-app .parcel-rank-link { padding:0; background:transparent; color:var(--zilla-ocean); text-align:right; font-size:12px; font-weight:600; line-height:19px; }
+.parcel-updates { list-style:none; padding:0; margin:15px 0 20px; }
+.parcel-updates li { display:flex; flex-direction:column; gap:5px; border-bottom:1px solid #e3ebf2; padding:11px 0; }
+.parcel-updates strong { font-size:12px; color:var(--zilla-ink); }
+.parcel-updates span { font-size:10px; color:#607386; }
+.zilla-app .parcel-tracking-notice,.zilla-app .parcel-offline { background:var(--zilla-pale); border-radius:10px; padding:12px; margin-top:14px; color:var(--zilla-ocean); font-size:11px; line-height:17px; }

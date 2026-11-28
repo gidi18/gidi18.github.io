@@ -1,7 +1,7 @@
-import { departureLabel } from './departure-time';
 import HireCalendar from './hire-calendar.web';
 import { hireVehicles, type HireModel } from './use-hire';
-import { parcelRanks, parcelStages, type ParcelModel } from './use-parcel';
+import { type ParcelModel } from './use-parcel';
+import { ParcelHub } from './parcel-experience.web';
 import './service-landings.css';
 
 function VehiclePicture({type}:{type:string}){return <div className={`vehicle-picture ${type}`} aria-hidden="true"><div className="vehicle-body"><span/><span/><span/></div><i/><i/></div>;}
@@ -18,10 +18,5 @@ export function HireLanding({hire:h}:{hire:HireModel}){
  <p className="landing-trust">Verified operators · price confirmed before you pay</p><button type="button" className="landing-quiet" onClick={h.showHires}>My hires{h.hires.length?` · ${h.hires.length} arrangements`:''}</button></div>;
 }
 export function ParcelLanding({parcel:p}:{parcel:ParcelModel}){
- const d=p.draft;const active=p.parcels.filter(item=>item.stage===2).length;const latest=p.parcels[0];
- return <div className="service-landing"><header><h2>Send it with Zilla.</h2><p>From your rank to theirs.</p></header><ol className="parcel-how"><li><b>1</b><span>Drop off<br/>at a rank</span></li><li><b>2</b><span>Travels<br/>by taxi</span></li><li><b>3</b><span>Collect<br/>with a code</span></li></ol><form onSubmit={e=>{e.preventDefault();p.start();}}>
- <div className="landing-route-card"><label><span className="landing-route-dot"/>From<select aria-label="Parcel from rank" value={d.from} onChange={e=>p.update({from:e.target.value})}>{parcelRanks.map(rank=><option key={rank.id} value={rank.id}>{rank.name}</option>)}</select></label><label><span className="landing-route-dot end"/>To<select required aria-label="Parcel to rank" value={d.to} onChange={e=>p.update({to:e.target.value})}><option value="">Choose destination rank</option>{parcelRanks.filter(rank=>rank.id!==d.from).map(rank=><option key={rank.id} value={rank.id}>{rank.name}</option>)}</select></label></div>
- <p className="landing-next-departure">{p.toRank&&d.time?`Next departure · ${departureLabel(`${d.date}T${d.time}`)} SAST`:'Choose a destination to see the next departure.'}</p>
- <h3>Parcel size</h3><div className="landing-parcel-sizes">{([{id:'small',name:'Small',price:50},{id:'medium',name:'Medium',price:80},{id:'large',name:'Large',price:120}] as const).map(size=><button type="button" key={size.id} className={d.size===size.id?'selected':''} aria-pressed={d.size===size.id} onClick={()=>p.update({size:size.id})}><span className={`parcel-box ${size.id}`} aria-hidden="true"/><strong>{size.name}</strong><small>from <b>R{size.price}</b></small></button>)}</div><button type="submit" className="landing-primary">Send a parcel</button></form>
- <button type="button" className="landing-quiet" onClick={p.showParcels}>My parcels{active?` · ${active} in transit`:latest?` · ${parcelStages[latest.stage]}`:''}</button></div>;
+ return <div className="service-landing"><ParcelHub parcel={p} embedded/></div>;
 }
