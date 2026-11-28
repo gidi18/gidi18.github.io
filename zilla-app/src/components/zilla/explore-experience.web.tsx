@@ -9,6 +9,7 @@ import TripExperience from './trip-experience';
 import LongDistanceExperience from './long-distance-experience.web';
 import { useLongDistance } from './use-long-distance';
 import { useHire } from './use-hire';
+import StepTracker from './step-tracker.web';
 import { useParcel } from './use-parcel';
 import ParcelExperience from './parcel-experience.web';
 import HireExperience from './hire-experience.web';
@@ -178,6 +179,7 @@ export default function ExploreExperience() {
           {(panel === 'hire' || panel === 'parcel') && <div className="empty-state"><Icon name={panel === 'hire' ? 'taxi' : 'parcel'} size={44} /><h3>{panel === 'hire' ? 'Room for your whole crew.' : 'A new way to send.'}</h3><p>{panel === 'hire' ? 'Group trips, events and shared journeys. This is where the hire experience will live.' : 'Sending parcels by taxi is part of the Zilla idea. We’ll shape this experience next.'}</p><span className="feature-label">Experience preview</span><button className="secondary-button" onClick={close}>Back to exploring</button></div>}
         </>}
       </div></div>}
+      <StepTracker available={!splash && !auth && panel !== 'menu'} onNotice={setNotice} />
       {notice && <div className="toast" role="status">{notice}</div>}
       {splash && <div className="zilla-splash" aria-label="Zilla is opening"><div className="splash-logo">Zilla</div><span>Know Before You Go</span></div>}
     </main>
