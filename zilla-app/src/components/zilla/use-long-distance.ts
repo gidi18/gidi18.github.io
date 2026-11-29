@@ -36,7 +36,7 @@ export function useLongDistance(m: ExploreModel) {
   const requestedTime = choice.date === m.plannedFor?.slice(0, 10) ? m.plannedFor.slice(11, 16) : '';
   const times = choice.date < today ? [] : departureSlots.filter((time) => time > cutoff && time >= requestedTime);
   const selectedTime = choice.step === 'ticket' ? choice.time : times.includes(choice.time) ? choice.time : times[0] || '';
-  const active = m.panel === 'reservations' || (m.travelMode === 'Long distance' && m.tripActive);
+  const active = m.panel === 'reservations';
   const originLat = m.origin?.latitude;
   const originLon = m.origin?.longitude;
   const rank = useMemo(() => savedTicket?.rank || (originLat !== undefined && originLon !== undefined ? longDistanceRank({ latitude: originLat, longitude: originLon }) : null), [savedTicket, originLat, originLon]);

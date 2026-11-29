@@ -9,7 +9,7 @@ import { useNearbyPlaces } from './use-nearby-places';
 import type { DevicePosition } from './location-types';
 import { destinations, ranks, type Destination, type Rank } from './sample-data';
 
-export type Panel = 'my-parcels' | 'my-hires' | 'reservations' | 'planner' | 'search' | 'rank' | 'route' | 'taxi' | 'walk' | 'ask' | 'saved' | 'activity' | 'account' | 'menu' | 'hire' | 'parcel' | 'live' | null;
+export type Panel = 'long-ranks' | 'my-parcels' | 'my-hires' | 'reservations' | 'planner' | 'search' | 'rank' | 'route' | 'taxi' | 'walk' | 'ask' | 'saved' | 'activity' | 'account' | 'menu' | 'hire' | 'parcel' | 'live' | null;
 export type Service = 'core' | 'hire' | 'parcel';
 export type TravelMode = 'Local travel' | 'Long distance';
 
@@ -97,9 +97,9 @@ export function useExploreState({ position = null, offline = false, locating = f
     if (error) { setPlannerError(error); return; }
     setPlannedFor(departureDraft);
     if (plannerReturn === 'search') { setCategory(travelMode); setQuery(''); }
-    setPanel(plannerReturn);
+    setPanel(travelMode === 'Long distance' && plannerReturn === 'search' ? 'long-ranks' : plannerReturn);
   }
-  function travelNow() { setPlannedFor(null); setPlannerError(''); if (panel === 'planner') { setCategory(travelMode); setPanel(plannerReturn); } }
+  function travelNow() { setPlannedFor(null); setPlannerError(''); if (panel === 'planner') { setCategory(travelMode); setPanel(travelMode === 'Long distance' && plannerReturn === 'search' ? 'long-ranks' : plannerReturn); } }
   const plannedLabel = plannedFor ? departureLabel(plannedFor) : '';
   const futureInfo = plannedFor ? sampleFutureInfo(plannedFor, panel === 'route' ? route.area : travelMode) : null;
 
@@ -124,7 +124,7 @@ export function useExploreState({ position = null, offline = false, locating = f
   }
   const openRank = useCallback((value: Rank) => { setRank(value); setPanel('rank'); }, []);
   function selectTravelMode(mode: TravelMode) { setTravelMode(mode); setCategory(mode); }
-  function search(kind: TravelMode = travelMode) { placeRequest.current++; setResolvingPlace(false); setPlaceError(''); setOrigin(position ? currentPlace(position) : locating ? { id: 'current-location', name: 'Current location', detail: 'Finding your location…' } : null); setDestinationPlace(null); setSelectedTaxi(demoTaxis[0]); setTaxiFilter('all'); setSearchStep(position || locating ? 'end' : 'start'); setSearchTab('suggestions'); setTravelMode(kind); setQuery(''); setCategory(kind); setService('core'); setPanel('search'); }
+  function search(kind: TravelMode = travelMode) { placeRequest.current++; setResolvingPlace(false); setPlaceError(''); setOrigin(position ? currentPlace(position) : locating ? { id: 'current-location', name: 'Current location', detail: 'Finding your location…' } : null); setDestinationPlace(null); setSelectedTaxi(demoTaxis[0]); setTaxiFilter('all'); setSearchStep(position || locating ? 'end' : 'start'); setSearchTab('suggestions'); setTravelMode(kind); setQuery(''); setCategory(kind); setService('core'); setPanel(kind === 'Long distance' ? 'long-ranks' : 'search'); }
   function saveItem(name: string, place?: JourneyPlace) {
     if (place) setKnownPlaces((items) => ({ ...items, [name]: place }));
     if (!account) { setPendingSave(name); setAuth(true); return; }

@@ -6,6 +6,7 @@ import DiscoveryStatus from './discovery-status';
 import NavigationButton from './navigation-button';
 import CityMap from './city-map.web';
 import TripExperience from './trip-experience';
+import RankExplorer, { useRankExplorer } from './rank-explorer.web';
 import LongDistanceExperience from './long-distance-experience.web';
 import { useLongDistance } from './use-long-distance';
 import { useHire } from './use-hire';
@@ -51,9 +52,13 @@ export default function ExploreExperience() {
   const offline = network.isConnected === false || network.isInternetReachable === false;
   const journey = useExploreState({ position: location.position, offline, locating: location.requesting });
   const longDistance = useLongDistance(journey);
+  const rankDirectory = journey.panel === 'long-ranks';
+  const rankExplorer = useRankExplorer(location.position, rankDirectory, offline);
   const hire = useHire(journey);
   const parcel = useParcel(journey, location.position);
-  const { plannedFor, plannedLabel, departureDraft, plannerError, openPlanner, changeDeparture, applyDeparture, travelNow, splash, panel, setPanel, service, setService, travelMode, selectTravelMode, rank, setRoute, compact, setCompact, recenter, account, setAccount, auth, setAuth, login, setLogin, saved, setSaved, setPendingSave, notice, setNotice, close, openRank, search, saveItem, completeSignIn, title } = journey;
+  const { plannedFor, plannedLabel, departureDraft, plannerError, openPlanner, changeDeparture, applyDeparture, travelNow, splash, panel, setPanel, service, setService, travelMode, selectTravelMode: chooseTravelMode, rank, setRoute, compact, setCompact, recenter, account, setAccount, auth, setAuth, login, setLogin, saved, setSaved, setPendingSave, notice, setNotice, close, openRank, search: searchJourney, saveItem, completeSignIn, title } = journey;
+  function selectTravelMode(mode: typeof travelMode) { chooseTravelMode(mode); if (mode === 'Long distance') { rankExplorer.choose(null); rankExplorer.setQuery(''); setPanel('long-ranks'); } }
+  function search(kind: typeof travelMode = travelMode) { if (kind === 'Long distance') { selectTravelMode(kind); } else searchJourney(kind); }
   const dialog = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLElement>(null);
   const gesture = useRef<{ y: number; time: number; pointer: number; height: number; maxHeight: number } | null>(null);
@@ -102,10 +107,10 @@ export default function ExploreExperience() {
   }
 
   return (
-    <main className={`zilla-app ${compact ? 'map-expanded' : ''} ${journey.tripActive || longDistance.active || hire.active || parcel.active ? 'trip-active' : ''}`}>
+    <main className={`zilla-app ${compact ? 'map-expanded' : ''} ${journey.tripActive || longDistance.active || rankDirectory || hire.active || parcel.active ? 'trip-active' : ''}`}>
       <div className="explore-scroll">
       <section className="map-region" aria-label="Explore the map">
-        <CityMap onRank={openRank} recenter={recenter} position={location.position} trip={parcel.active ? parcel.map : longDistance.active ? longDistance.map : journey.tripMap} online={!offline} showParcelRanks={service === 'parcel' && !panel} parcelRankId={parcel.fromRank.id} />
+        <CityMap onRank={openRank} recenter={recenter} position={location.position} trip={rankDirectory ? rankExplorer.map : parcel.active ? parcel.map : longDistance.active ? longDistance.map : journey.tripMap} online={!offline} showParcelRanks={service === 'parcel' && !panel} parcelRankId={parcel.fromRank.id} />
 
         {!panel && !auth && <div className="discovery-status"><DiscoveryStatus offline={offline} location={location} onManual={() => search()} /></div>}
       </section>
@@ -130,7 +135,7 @@ export default function ExploreExperience() {
             {service === 'core' ? <>
               <div className="core-options" role="group" aria-label="Travel mode">
                 <button className={`core-card ${travelMode === 'Local travel' ? 'selected' : ''}`} aria-pressed={travelMode === 'Local travel'} onClick={() => selectTravelMode('Local travel')}><span className="eyebrow">ZILLA</span><h2>Local travel</h2><span className="card-bottom"><span>Routes, fares, ranks</span><Icon name="route" size={30} /></span></button>
-                <button className={`core-card ${travelMode === 'Long distance' ? 'selected' : ''}`} aria-pressed={travelMode === 'Long distance'} onClick={() => selectTravelMode('Long distance')}><span className="eyebrow">ZILLA</span><h2>Long distance</h2><span className="card-bottom"><span>Plan the full trip</span><Icon name="pin" size={29} /></span></button>
+                <button className={`core-card ${travelMode === 'Long distance' ? 'selected' : ''}`} aria-pressed={travelMode === 'Long distance'} onClick={() => selectTravelMode('Long distance')}><span className="eyebrow">ZILLA</span><h2>Long distance</h2><span className="card-bottom"><span>Find a taxi rank</span><Icon name="pin" size={29} /></span></button>
               </div>
             </> : service === 'hire' ? <HireLanding hire={hire} /> : <ParcelLanding parcel={parcel} />}
           </div>
@@ -140,8 +145,9 @@ export default function ExploreExperience() {
 
       </div>
       {!panel && !auth && <NavigationButton model={journey} />}
-      {(journey.tripActive || longDistance.active) && (longDistance.active ? <LongDistanceExperience model={journey} trip={longDistance} /> : <TripExperience model={journey} />)}
+      {(journey.tripActive || longDistance.active) && (longDistance.active ? <LongDistanceExperience model={{...journey,search}} trip={longDistance} /> : <TripExperience model={journey} />)}
 
+      {rankDirectory && <RankExplorer model={journey} explorer={rankExplorer} requestLocation={() => location.request()} locating={location.requesting} locationError={location.error} />}
       {hire.active && <HireExperience model={journey} hire={hire} />}
       {parcel.active && <ParcelExperience model={journey} parcel={parcel} />}
 
@@ -163,7 +169,7 @@ export default function ExploreExperience() {
         <div className="drawer-footer"><span className="drawer-wordmark">Zilla</span><span>Know Before You Go</span></div>
       </aside></div>}
 
-      {((panel && panel !== 'menu' && !journey.tripActive && !longDistance.active && !hire.active && !parcel.active) || auth) && <div className={`modal-backdrop ${panel === 'search' && !auth ? 'search-backdrop' : ''}`} style={panel === 'search' && !auth && searchViewport ? { height: searchViewport, bottom: 'auto' } : undefined} role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={close}><NavigationButton model={journey} /><div className={`detail-sheet ${panel === 'search' && !auth ? 'journey-detail-sheet' : ''}`} ref={dialog} onClick={(event) => event.stopPropagation()}>
+      {((panel && panel !== 'menu' && !rankDirectory && !journey.tripActive && !longDistance.active && !hire.active && !parcel.active) || auth) && <div className={`modal-backdrop ${panel === 'search' && !auth ? 'search-backdrop' : ''}`} style={panel === 'search' && !auth && searchViewport ? { height: searchViewport, bottom: 'auto' } : undefined} role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={close}><NavigationButton model={journey} /><div className={`detail-sheet ${panel === 'search' && !auth ? 'journey-detail-sheet' : ''}`} ref={dialog} onClick={(event) => event.stopPropagation()}>
         <div className="modal-handle" />
         <span className="eyebrow modal-kicker">{auth ? 'SAVE YOUR FAVOURITES' : 'ZILLA · KNOW BEFORE YOU GO'}</span><h2 id="detail-title">{title}</h2>
 

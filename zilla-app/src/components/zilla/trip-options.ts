@@ -13,7 +13,7 @@ export function filterTaxis(taxis: readonly DemoTaxi[], filter: TaxiFilter) {
 }
 export type DemoTaxi = typeof demoTaxis[number];
 export type TaxiTracking = { remainingSeconds: number; distanceMetres: number; position: PlacePoint };
-export type TripMapPreview = { mode?: 'long-distance'; rankName?: string; tracking?: TaxiTracking; start: PlacePoint; pickup: PlacePoint; end: PlacePoint | null; stage: 'overview' | 'walk'; selectedId: string; plate: string; stop: string; walkMinutes: number; dropoff: PlacePoint | null; terminus: PlacePoint | null; finalDestination: string; arrivalWalkMetres: number | null; arrivalWalkMinutes: number | null };
+export type TripMapPreview = { mode?: 'long-distance'; rankAccess?: boolean; routeCoordinates?: PlacePoint[]; rankName?: string; tracking?: TaxiTracking; start: PlacePoint; pickup: PlacePoint; end: PlacePoint | null; stage: 'overview' | 'walk'; selectedId: string; plate: string; stop: string; walkMinutes: number; dropoff: PlacePoint | null; terminus: PlacePoint | null; finalDestination: string; arrivalWalkMetres: number | null; arrivalWalkMinutes: number | null };
 export function demoPickup(origin: JourneyPlace | null, taxi: DemoTaxi) {
   if (!hasCoordinates(origin)) return null;
   const latitude = Math.max(-89.99, Math.min(89.99, origin.latitude + taxi.offset[0]));

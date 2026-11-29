@@ -49,7 +49,7 @@ export function createMapDocument(attributionTop = 150) {
       if(first&&!tripPreview){following=true;map.setView(livePoint,${MAP_START_ZOOM});}else if(following&&!tripPreview){map.panTo(livePoint,{animate:true});}
     };
     function point(p){return [p.latitude,p.longitude];}
-    function fitTrip(){if(!tripPreview)return;var p=tripPreview;var points=[point(p.start),point(p.pickup)];if(p.stage==='walk'&&p.tracking)points.push(point(p.tracking.position));if(p.stage==='overview'&&p.end){points.push(point(p.end));if(p.dropoff)points.push(point(p.dropoff));if(p.terminus)points.push(point(p.terminus));}map.fitBounds(L.latLngBounds(points),{paddingTopLeft:[38,155],paddingBottomRight:[38,map.getSize().y*(p.mode==='long-distance'?.67:p.stage==='overview'?.60:.55)],maxZoom:17,animate:false});}
+    function fitTrip(){if(!tripPreview)return;var p=tripPreview;var points=[point(p.start),point(p.pickup)];if(p.rankAccess&&p.routeCoordinates)points=points.concat(p.routeCoordinates.map(point));if(p.stage==='walk'&&p.tracking)points.push(point(p.tracking.position));if(p.stage==='overview'&&p.end){points.push(point(p.end));if(p.dropoff)points.push(point(p.dropoff));if(p.terminus)points.push(point(p.terminus));}map.fitBounds(L.latLngBounds(points),{paddingTopLeft:[38,155],paddingBottomRight:[38,map.getSize().y*(p.rankAccess?.46:p.mode==='long-distance'?.67:p.stage==='overview'?.60:.55)],maxZoom:17,animate:false});}
     window.zillaSetTrip=function(preview){
       if(!preview&&!tripPreview)return;
       if(preview&&tripPreview&&preview.stage==='walk'&&tripPreview.stage==='walk'&&preview.selectedId===tripPreview.selectedId&&JSON.stringify(preview.start)===JSON.stringify(tripPreview.start)&&JSON.stringify(preview.pickup)===JSON.stringify(tripPreview.pickup)){tripPreview=preview;updateFleet();return;}
@@ -58,6 +58,7 @@ export function createMapDocument(attributionTop = 150) {
       if(!preview){if(livePoint){following=true;map.setView(livePoint,15);}updateFleet();return;}
       var p=preview;var start=point(p.start),pickup=point(p.pickup),corner=[p.start.latitude,p.pickup.longitude];
       if(p.mode==='long-distance'){
+        if(p.rankAccess){if(p.routeCoordinates&&p.routeCoordinates.length>1)L.polyline(p.routeCoordinates.map(point),{color:'#0b5497',weight:5,opacity:.85}).addTo(tripLayers);L.circleMarker(start,{radius:8,color:'white',weight:3,fillColor:'#0b5497',fillOpacity:1}).addTo(tripLayers);}
         L.marker(pickup,{title:p.rankName||'Departure taxi rank',icon:L.divIcon({className:'rank-pin',html:taxi,iconSize:[42,42],iconAnchor:[21,21]})}).bindTooltip((p.rankName||'Departure taxi rank')+'',{permanent:true,direction:'top',offset:[0,-24]}).addTo(tripLayers);
         if(p.end){L.polyline([pickup,point(p.end)],{color:'#0b5497',weight:4,opacity:.55,dashArray:'8 9'}).addTo(tripLayers);L.circleMarker(point(p.end),{radius:8,color:'white',weight:3,fillColor:'#142d48',fillOpacity:1}).bindTooltip(p.finalDestination,{direction:'top'}).addTo(tripLayers);}
         updateFleet();fitTrip();return;
