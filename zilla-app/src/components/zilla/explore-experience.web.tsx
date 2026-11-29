@@ -6,6 +6,7 @@ import DiscoveryStatus from './discovery-status';
 import NavigationButton from './navigation-button';
 import CityMap from './city-map.web';
 import TripExperience from './trip-experience';
+import { hasCoordinates } from './local-places';
 import RankExplorer, { useRankExplorer } from './rank-explorer.web';
 import LongDistanceExperience from './long-distance-experience.web';
 import { useLongDistance } from './use-long-distance';
@@ -53,12 +54,12 @@ export default function ExploreExperience() {
   const journey = useExploreState({ position: location.position, offline, locating: location.requesting });
   const longDistance = useLongDistance(journey);
   const rankDirectory = journey.panel === 'long-ranks';
-  const rankExplorer = useRankExplorer(location.position, rankDirectory, offline);
+  const rankExplorer = useRankExplorer(hasCoordinates(journey.origin) ? journey.origin : null, journey.destinationPlace, rankDirectory, offline);
   const hire = useHire(journey);
   const parcel = useParcel(journey, location.position);
   const { plannedFor, plannedLabel, departureDraft, plannerError, openPlanner, changeDeparture, applyDeparture, travelNow, splash, panel, setPanel, service, setService, travelMode, selectTravelMode: chooseTravelMode, rank, setRoute, compact, setCompact, recenter, account, setAccount, auth, setAuth, login, setLogin, saved, setSaved, setPendingSave, notice, setNotice, close, openRank, search: searchJourney, saveItem, completeSignIn, title } = journey;
-  function selectTravelMode(mode: typeof travelMode) { chooseTravelMode(mode); if (mode === 'Long distance') { rankExplorer.choose(null); rankExplorer.setQuery(''); setPanel('long-ranks'); } }
-  function search(kind: typeof travelMode = travelMode) { if (kind === 'Long distance') { selectTravelMode(kind); } else searchJourney(kind); }
+  function selectTravelMode(mode: typeof travelMode) { chooseTravelMode(mode); }
+  function search(kind: typeof travelMode = travelMode) { rankExplorer.choose(null); rankExplorer.setQuery(''); searchJourney(kind); }
   const dialog = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLElement>(null);
   const gesture = useRef<{ y: number; time: number; pointer: number; height: number; maxHeight: number } | null>(null);
@@ -135,7 +136,7 @@ export default function ExploreExperience() {
             {service === 'core' ? <>
               <div className="core-options" role="group" aria-label="Travel mode">
                 <button className={`core-card ${travelMode === 'Local travel' ? 'selected' : ''}`} aria-pressed={travelMode === 'Local travel'} onClick={() => selectTravelMode('Local travel')}><span className="eyebrow">ZILLA</span><h2>Local travel</h2><span className="card-bottom"><span>Routes, fares, ranks</span><Icon name="route" size={30} /></span></button>
-                <button className={`core-card ${travelMode === 'Long distance' ? 'selected' : ''}`} aria-pressed={travelMode === 'Long distance'} onClick={() => selectTravelMode('Long distance')}><span className="eyebrow">ZILLA</span><h2>Long distance</h2><span className="card-bottom"><span>Find a taxi rank</span><Icon name="pin" size={29} /></span></button>
+                <button className={`core-card ${travelMode === 'Long distance' ? 'selected' : ''}`} aria-pressed={travelMode === 'Long distance'} onClick={() => selectTravelMode('Long distance')}><span className="eyebrow">ZILLA</span><h2>Long distance</h2><span className="card-bottom"><span>Plan the full trip</span><Icon name="pin" size={29} /></span></button>
               </div>
             </> : service === 'hire' ? <HireLanding hire={hire} /> : <ParcelLanding parcel={parcel} />}
           </div>
