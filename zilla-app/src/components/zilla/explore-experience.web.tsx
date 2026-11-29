@@ -59,7 +59,7 @@ export default function ExploreExperience() {
   const parcel = useParcel(journey, location.position);
   const { plannedFor, plannedLabel, departureDraft, plannerError, openPlanner, changeDeparture, applyDeparture, travelNow, splash, panel, setPanel, service, setService, travelMode, selectTravelMode: chooseTravelMode, rank, setRoute, compact, setCompact, recenter, account, setAccount, auth, setAuth, login, setLogin, saved, setSaved, setPendingSave, notice, setNotice, close, openRank, search: searchJourney, saveItem, completeSignIn, title } = journey;
   function selectTravelMode(mode: typeof travelMode) { chooseTravelMode(mode); }
-  function search(kind: typeof travelMode = travelMode) { rankExplorer.choose(null); rankExplorer.setQuery(''); searchJourney(kind); }
+  function search(kind: typeof travelMode = travelMode) { rankExplorer.choose(null); searchJourney(kind); }
   const dialog = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLElement>(null);
   const gesture = useRef<{ y: number; time: number; pointer: number; height: number; maxHeight: number } | null>(null);
